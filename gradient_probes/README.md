@@ -1,37 +1,52 @@
-# MNIST에서 뉴런별 gradient 집단은 유지되는가?
+# 고정 validation batch 100개로 비교하는 MNIST 뉴런 네트워크
 
-저장소 루트에서 실행한다. Python 3.11과 호환되는 CPU용 torch·torchvision 조합을 사용한다. 최초 실행에는 MNIST 다운로드가 필요하다. 출력은 새 디렉터리에만 쓴다.
+## 실행
 
 ```bash
+git clone --branch mnist-gradient-probes https://github.com/sua6920/Network-Science.git
+cd Network-Science
 python -m pip install torch torchvision numpy matplotlib networkx scikit-learn
-python gradient_probes/run.py --out runs/base42 --baseline-only
-python gradient_probes/run.py --out runs/net42 --seed 42 --target .90 --threshold .70 --checkpoints 24
+```
+
+기존 코드에서 저장한 gradient_history.pt가 있으면 파일 경로만 지정한다. 저장 파일 안의 모든 epoch를 읽는다.
+
+```bash
+python gradient_probes/run.py --history gradient_history.pt --out runs/history42
+```
+
+성능과 시간도 측정하려면 같은 초기화와 배치 순서로 다음 두 실행을 비교한다. MNIST 최초 다운로드에는 인터넷이 필요하다. 각 출력 경로는 새 폴더여야 한다.
+
+```bash
+python gradient_probes/run.py --baseline-only --out runs/base42
+python gradient_probes/run.py --out runs/net42 --epochs 5 --seed 42 --threshold .70 --target .90
 ```
 
 ## 실험 단위
 
-원 코드의 train=False는 공식 test 10,000개를 학습에도 사용한다. 여기서는 공식 train 60,000개를 split seed 42로 섞어 53,910개 학습, 6,000개 성능 검증, 서로 겹치지 않는 30개짜리 고정 probe 3개로 분리한다. 공식 test는 이후 최종 비교용이다. 두 실행은 같은 784→10→20→10 MLP, 초기화, 학습 배치 순서, Adam 0.001을 사용한다. 같은 환경과 seed에서는 epoch별 검증 성능이 일치해야 한다. 검증 CE는 전체 샘플 가중 평균이다.
+사용자의 원래 설정대로 공식 test split(train=False) 10,000장을 split seed 42로 6,000/3,000/1,000장으로 나눈다. 이 결과는 표준 MNIST test benchmark와 직접 비교할 수 없다. 학습 batch 32, epoch당 188 step, MLP 784→10→20→10, ReLU 두 번, Adam 0.001을 사용한다. 매 epoch 끝에서 validation을 shuffle 없이 batch 30씩 읽는다. 같은 번호의 probe는 같은 이미지 30장이다. 이때 모델은 고정되며 가중치 업데이트는 학습 루프에서만 수행한다. 마지막 1,000장은 이 단계에서 사용하지 않는다.
 
-## 엣지의 관측축
+## 그래프 정의
 
-epoch 안에 고르게 배치한 24개 업데이트 직후, 고정 probe p의 평균 CE를 역전파한다. 노드 i의 관측값은 sᵢ(t)=‖∂CEₚ/∂Wᵢ,:‖₂이다. bias는 제외한다. n1–10, n11–30, n31–40은 순서대로 은닉층 1, 은닉층 2, 출력층의 행이다. autograd.grad로 측정하며 probe는 optimizer를 호출하지 않는다.
+각 epoch e에서 X[e,p,i]는 probe p의 평균 CE를 입력 가중치 행 i로 미분한 벡터의 L2 norm이다. bias는 제외한다. 첫 은닉층 n1–10, 둘째 은닉층 n11–30, 출력층 n31–40이다. epoch마다 X는 100행 × 40열이다.
 
-각 뉴런 쌍의 시간열에서 Pearson r(level)과 연속 관측값 차분의 r(change)를 구한다. 둘 다 유효하고 .70 이상인 쌍을 무방향 엣지로 연결한다. weight는 두 상관계수의 작은 값이다. 상수열로 상관이 정의되지 않으면 엣지를 제외한다. 절댓값을 쓰지 않으므로 반대 방향의 증감은 그룹화 근거에 포함되지 않는다. 가중치 벡터의 방향은 이 측정으로 알 수 없다. 그룹은 threshold 그래프의 연결 성분이다. 간접 경로로 이어진 두 뉴런은 직접 상관이 낮아도 같은 그룹이 될 수 있다.
+* 수준 상관은 X의 두 뉴런 열 사이 Pearson 상관이다. 같은 배치에 두 뉴런이 함께 크게 반응하는지 나타낸다.
+* 증감 상관은 D[e]=X[e]-X[e-1]의 두 뉴런 열 사이 Pearson 상관이다. 같은 probe의 전후 차이를 먼저 계산한다. 인접 probe끼리 빼지 않는다.
+* epoch 1은 수준 상관만 사용한다. 이후에는 두 상관 모두 threshold 이상인 쌍을 연결하고 두 값의 최솟값을 weight로 쓴다. 상수열 등으로 필요한 상관이 정의되지 않으면 엣지를 제외한다. 그룹은 연결 성분이다.
 
-## 지표와 출력
+## 무엇을 읽을까?
 
-|질문|파일 및 해석|
+|파일|지표와 해석|
 |---|---|
-|얼마나 잘 학습했나?|metrics.csv의 val_accuracy와 val_ce. 정확도 90%는 변경 가능한 사전 목표다.|
-|얼마나 빨리 도달했나?|target.json의 최초 검증 통과 epoch, 누적 optimizer step, 순수 학습 초, 검증 시점까지 경과 초. null은 주어진 epoch 안에 미도달했다는 뜻이다. 검증은 epoch 끝에서만 한다.|
-|추가 비용은 얼마인가?|metrics.csv의 epoch별 probe 역전파 횟수·초, 그래프 생성 및 저장 초, 전체 누적 초. 기본값은 epoch당 72회 추가 역전파다. P개 probe, T개 시점, N개 뉴런이면 norm 배열은 O(PTN), 모든 쌍의 상관 계산은 O(PTN²), probe당 상관행렬은 O(N²)이다.|
-|네트워크가 어떻게 달라지나?|epoch별 PNG는 같은 원형 좌표를 쓴다. GraphML에는 뉴런 ID, component, 엣지별 level/change가 있다. graphs.csv는 엣지 수·밀도·성분 수·고립 노드 수·최대 성분 크기를 기록한다. norms.npy 축은 probe × checkpoint × neuron이다. config.json에 고정 이미지 인덱스와 시점이 있다.|
-|집단이 유지되나?|stability.csv는 같은 probe의 모든 epoch 쌍, 같은 epoch의 모든 probe 쌍에 대해 adjusted Rand index(ARI)를 기록한다. 1이면 분할이 동일하고 0은 우연 일치 기준이다. component 번호와 색은 그래프 내부 표식이다.|
+|metrics.csv|전체 validation accuracy와 샘플 가중 평균 CE, 누적 학습 step·학습 초·전체 경과 초, probe 역전파 횟수와 시간, 그래프 분석·저장 시간|
+|target.json|목표 accuracy(기본 90%)에 처음 도달한 epoch, step, 누적 학습 초 및 검증 시점까지의 전체 경과 초. 미달은 null|
+|epoch001/network.png 및 network.graphml|epoch당 주 그래프 한 개. 고정 원형 배치이며 component 번호와 색은 epoch 내부 식별자다. GraphML에는 노드 ID, 성분, 엣지별 상관이 있다.|
+|epoch001/norms.npy|100×40 행렬. 행 순서 probe1–100, 열 순서 n1–40|
+|graphs.csv|밀도, 엣지·성분·고립 노드 수, 최대 성분 크기. split_half_ari는 홀수 probe 50개와 짝수 probe 50개로 독립적으로 구성한 두 분할의 ARI|
+|stability.csv|모든 epoch 쌍의 분할 ARI. 주 비교에는 same_rule=True인 epoch 2 이후 쌍을 사용한다.|
+|config.json|해당 실행의 옵션|
 
-## 가설 판독 순서
+기존 .pt에는 예측, 정답별 결과, 소요 시간이 없어 history 모드는 그래프 분석 결과만 출력한다. 기본 분석은 P=100개 probe, N=40개 뉴런에서 상관 계산 O(PN²), norm 행렬 O(PN), 상관행렬 O(N²)이다. 관측 실행은 epoch마다 probe 역전파 100회를 추가한다.
 
-1. 같은 seed의 baseline과 네트워크 관측 실행에서 val_accuracy와 val_ce가 일치하는지 확인한다. 시간 비교는 같은 기기에서 여러 번 반복한다.
-2. graphs.csv에서 전부 고립되거나 하나의 거대 성분으로 합쳐지는지 먼저 확인한다. 이 경우 ARI가 1이어도 여러 집단의 안정성을 뒷받침하기 어렵다.
-3. 같은 probe의 인접 epoch 및 첫 epoch–마지막 epoch ARI를 비교하고 같은 epoch의 probe 간 ARI를 별도로 본다. 큰 집단만 유지된다는 가설은 GraphML에서 각 큰 성분 A와 다음 그래프의 성분 B 사이 최대 Jaccard |A∩B|/|A∪B| 및 이탈 뉴런 ID로 확인한다. 그림의 색 번호만으로 뉴런을 추적하면 안 된다.
-4. .70은 탐색용으로 정한 값이다. .60/.80 및 다른 학습 seed에서도 반복한다. 초기화가 다른 실행 사이에서는 뉴런 ID의 직접 대응을 가정하지 않고 안정성 통계의 분포를 비교한다. 고정 probe 반복 측정에는 시간 의존성이 있으므로 엣지를 독립 표본의 유의성 검정 결과로 해석할 수 없다.
-5. 여러 비자명한 성분이 epoch와 probe에 걸쳐 재현되면 이후 고정 그룹 학습률 실험을 설계할 근거가 된다. 그때는 단일 학습률, 크기와 학습률 목록을 맞춘 무작위 그룹, 네트워크 그룹을 같은 조건에서 비교해야 그룹 구성 효과를 분리할 수 있다. 현재 단계의 ARI와 정확도로 그룹 학습률의 효과나 다른 모델에서의 범용성을 판정할 수는 없다.
+## 가설 판독
+
+먼저 baseline과 관측 실행의 epoch별 accuracy와 CE를 대조한다. 그래프에서 거대 성분 하나나 모두 고립된 분할이 반복되면 높은 ARI만으로 복수 집단의 안정성을 주장하기 어렵다. 여러 성분이 있을 때 epoch 간 ARI와 split_half_ari를 함께 본다. 개별 큰 집단의 변화는 GraphML에서 이전 성분 A와 다음 epoch 성분 B의 Jaccard |A∩B|/|A∪B|가 가장 큰 B를 찾아 이탈한 노드 ID를 확인한다. 홀짝 분할 결과는 같은 모델에서 probe 선택에 대한 민감도 점검이다. 다른 모델·데이터에서의 범용성이나 그룹별 학습률의 성능 개선은 후속 실험에서 검증한다. threshold .70과 목표 .90은 조정 가능한 실험 기본값이다.
