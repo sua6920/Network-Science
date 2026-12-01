@@ -25,6 +25,12 @@ python gradient_probes/run.py --out runs/net42 --epochs 5 --seed 42 --threshold 
 
 사용자의 원래 설정대로 공식 test split(train=False) 10,000장을 split seed 42로 6,000/3,000/1,000장으로 나눈다. 이 결과는 표준 MNIST test benchmark와 직접 비교할 수 없다. 학습 batch 32, epoch당 188 step, MLP 784→10→20→10, ReLU 두 번, Adam 0.001을 사용한다. 매 epoch 끝에서 validation을 shuffle 없이 batch 30씩 읽는다. 같은 번호의 probe는 같은 이미지 30장이다. 이때 모델은 고정되며 가중치 업데이트는 학습 루프에서만 수행한다. 마지막 1,000장은 이 단계에서 사용하지 않는다.
 
+## 노드 원본과 엣지 점수
+
+관측 학습이 끝나면 출력 폴더의 `gradient_history.pt`에 모든 epoch와 probe의 뉴런별 입력 가중치 gradient 벡터가 저장된다. 예를 들어 `history["epoch2"]["probe17"]["n1"]`은 길이 784의 텐서이다. 원본과 같이 bias는 제외한다. 기본 seed 42는 모델 초기화와 훈련 배치 순서에 적용하며 split seed는 42로 고정한다. baseline-only는 관측 비용 비교용으로 gradient 수집을 생략한다.
+
+각 epoch 폴더의 `edge_scores.csv`는 뉴런 40개의 모든 비순서 쌍(780행)에 대해 source, target, level, change, score, included를 저장한다. 첫 epoch의 change는 빈칸이고 score는 level이다. 이후 score는 두 상관의 최솟값이다. 상수열 때문에 정의되지 않은 상관은 nan이며 필요한 상관이 nan이면 included는 False이다. norms.npy는 원본 벡터에서 계산한 분석용 배열이다.
+
 ## 그래프 정의
 
 각 epoch e에서 X[e,p,i]는 probe p의 평균 CE를 입력 가중치 행 i로 미분한 벡터의 L2 norm이다. bias는 제외한다. 첫 은닉층 n1–10, 둘째 은닉층 n11–30, 출력층 n31–40이다. epoch마다 X는 100행 × 40열이다.
