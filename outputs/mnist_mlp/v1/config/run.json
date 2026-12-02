@@ -1,0 +1,14 @@
+{
+  "out": "outputs\\mnist_mlp\\v1",
+  "model_name": "mnist_mlp",
+  "version": "v1",
+  "data": "./data/",
+  "seed": 42,
+  "epochs": 5,
+  "compare_epochs": 5,
+  "window": 5,
+  "threshold": 0.5,
+  "target": 0.9,
+  "beta": 1e-05,
+  "test": false
+}

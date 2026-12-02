@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d2" for="edge" attr.name="improvement" attr.type="double" />
+  <key id="d1" for="edge" attr.name="loss" attr.type="double" />
+  <key id="d0" for="node" attr.name="bipartite" attr.type="long" />
+  <graph edgedefault="undirected">
+    <node id="adam">
+      <data key="d0">0</data>
+    </node>
+    <node id="probe1">
+      <data key="d0">1</data>
+    </node>
+    <node id="probe2">
+      <data key="d0">1</data>
+    </node>
+    <node id="probe3">
+      <data key="d0">1</data>
+    </node>
+    <node id="graph">
+      <data key="d0">0</data>
+    </node>
+    <node id="random">
+      <data key="d0">0</data>
+    </node>
+    <edge source="adam" target="probe1">
+      <data key="d1">0.13991592824459076</data>
+      <data key="d2">0.0</data>
+    </edge>
+    <edge source="adam" target="probe2">
+      <data key="d1">0.07655008137226105</data>
+      <data key="d2">0.0</data>
+    </edge>
+    <edge source="adam" target="probe3">
+      <data key="d1">0.6108493208885193</data>
+      <data key="d2">0.0</data>
+    </edge>
+    <edge source="probe1" target="graph">
+      <data key="d1">0.13988986611366272</data>
+      <data key="d2">2.606213092803955e-05</data>
+    </edge>
+    <edge source="probe1" target="random">
+      <data key="d1">0.13988691568374634</data>
+      <data key="d2">2.9012560844421387e-05</data>
+    </edge>
+    <edge source="probe2" target="graph">
+      <data key="d1">0.07653309404850006</data>
+      <data key="d2">1.6987323760986328e-05</data>
+    </edge>
+    <edge source="probe2" target="random">
+      <data key="d1">0.07653286308050156</data>
+      <data key="d2">1.7218291759490967e-05</data>
+    </edge>
+    <edge source="probe3" target="graph">
+      <data key="d1">0.6107584238052368</data>
+      <data key="d2">9.08970832824707e-05</data>
+    </edge>
+    <edge source="probe3" target="random">
+      <data key="d1">0.6107564568519592</data>
+      <data key="d2">9.28640365600586e-05</data>
+    </edge>
+  </graph>
+</graphml>
