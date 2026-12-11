@@ -9,7 +9,15 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 import csv
 
-run = Path("outputs") / datetime.now().strftime("run_%Y%m%d_%H%M%S_%f")
+# [수정: seed·실행 기록] SEED는 모델 초기화와 학습 셔플에 사용. 데이터 분할은 원본대로 42 고정.
+# seed를 바꿔 실행해도 이전 run 폴더는 덮어쓰지 않고, outputs/runs_log.csv에 실행마다 한 줄씩 누적.
+import os, sys, json, platform, subprocess, time
+VERSION = "v2"
+SEED = int(os.environ.get("SEED", 42))
+MAX_STEPS = int(os.environ.get("MAX_STEPS", 0))  # 0이면 전체 1000 step. 시간 측정용
+started = datetime.now()
+run = Path("outputs") / started.strftime(f"run_{VERSION}_seed{SEED}_%Y%m%d_%H%M%S_%f")
+run.mkdir(parents=True, exist_ok=False)
 for folder in ("gradients", "networks", "edges", "figures"):
     (run / folder).mkdir(parents=True, exist_ok=True)
 # [저장 추가] 실제 이동량 u = θ(t) − θ(t−1) 복원용 가중치·편향, Adam 상태, 편향 그래디언트, 셔플 RNG 상태
@@ -20,6 +28,9 @@ data = MNIST( root='./data/', download=True,   train=False, transform=ToTensor()
 split = [0.6, 0.3, 0.1]
 train, val, test = random_split(data, split, generator=torch.Generator().manual_seed(42))
 
+
+# [수정: seed] 모델 초기화·셔플 고정
+torch.manual_seed(SEED)
 
 # MLP
 class MLP(nn.Module):
@@ -61,7 +72,30 @@ class MLP(nn.Module):
 
 # info 
 criterion = nn.CrossEntropyLoss()
-device = torch.device("cuda")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # [수정: 원본은 cuda 고정]
+
+# [수정: 실행 기록] 재현에 필요한 정보 저장
+try:
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+except Exception:
+    commit = ""
+import numpy, torchvision
+run_info = dict(
+    version=VERSION, seed=SEED, split_seed=42, max_steps=MAX_STEPS or None, device=str(device),
+    started=started.isoformat(), git_commit=commit, python=sys.version.split()[0],
+    platform=platform.platform(), torch=torch.__version__, torchvision=torchvision.__version__,
+    numpy=numpy.__version__, networkx=networkx.__version__, num_threads=torch.get_num_threads(),
+    lr=0.001, batch_size=30, epochs=5, probes=100, window=5, threshold=0.5, louvain_seed=42,
+)
+(run / "config.json").write_text(json.dumps(run_info, indent=2, ensure_ascii=False))
+log = Path("outputs") / "runs_log.csv"
+new_log = not log.exists()
+with log.open("a", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["run", "version", "seed", "max_steps", "device", "started", "git_commit", "torch"])
+    if new_log:
+        w.writeheader()
+    w.writerow(dict(run=run.name, **{k: run_info[k] for k in ["version", "seed", "max_steps", "device", "started", "git_commit", "torch"]}))
+t0 = time.perf_counter()
 model = MLP().to(device)
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001) #train: adam, lr=0.001
 train_loader = DataLoader(
@@ -139,7 +173,13 @@ for epoch in range(1, 6): #epoch: 5
         model.train()
     
         epoch_loss += batch_loss.item()  # epoch_loss: batch별 loss(matrix) 선형합
+        if step % 50 == 0 or step <= 10:  # [수정: 진행 표시]
+            print(f"step {step}: train loss={batch_loss.item():.4f}, elapsed={time.perf_counter() - t0:.1f}s", flush=True)
+        if MAX_STEPS and step >= MAX_STEPS:  # [수정: 시간 측정용 조기 종료]
+            break
     print(f"Epoch {epoch}: loss={epoch_loss / len(train_loader):.4f}") #정규화
+    if MAX_STEPS and step >= MAX_STEPS:  # [수정: 시간 측정용 조기 종료]
+        break
 
   
 
@@ -227,7 +267,8 @@ for first in range(1, step - wd + 2, wd):
         fig, ax = plt.subplots(figsize=(8, 8))
         nx.draw_networkx(
             graph, pos=pos, ax=ax,
-            node_color=[graph.nodes[n]["group"] for n in graph],
+            # [수정: 원본 graph.nodes[n]["group"]은 설정된 적 없어 KeyError. Louvain 커뮤니티 번호로 색칠]
+            node_color=[next(k for k, c in enumerate(communities) if n in c) for n in graph],
             cmap=plt.cm.tab20, node_size=350, font_size=7, edge_color="gray",
         )
         ax.set_title(name)
@@ -283,3 +324,7 @@ with analysis_path.open("wb") as f:
     }, f, protocol=pickle.HIGHEST_PROTOCOL)
 
 print(analysis_path.resolve())
+
+# [수정: 실행 기록] 종료 시각과 소요 시간
+run_info.update(finished=datetime.now().isoformat(), elapsed_seconds=time.perf_counter() - t0, steps=step)
+(run / "config.json").write_text(json.dumps(run_info, indent=2, ensure_ascii=False))
