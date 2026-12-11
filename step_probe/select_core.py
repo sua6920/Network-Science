@@ -44,8 +44,10 @@ def node_order(core):
     return tuple(sorted(int(n[1:]) for n in core))
 
 
-def select_core(svg, networks, end_step=1000):
-    """end_step은 SVG 생성에 사용한 마지막 step. networks는 같은 run의 networks 폴더."""
+def select_core(svg, networks, end_step=1000, min_run=3):
+    """end_step은 SVG 생성에 사용한 마지막 step. networks는 같은 run의 networks 폴더.
+    [수정 2026-12-12, 사용자 결정 A-1] 재결합 지표를 returns(모든 run 수−1) 대신
+    recur = 길이 min_run 스냅샷 이상인 run 수 N_ℓ 로 교체. 근거: analysis/run_metric_check.py"""
     import networkx as nx
     from sklearn.metrics import adjusted_rand_score
 
@@ -79,15 +81,16 @@ def select_core(svg, networks, end_step=1000):
         edges = np.diff(np.r_[0, hits, 0].astype(int))
         lengths = np.flatnonzero(edges == -1) - np.flatnonzero(edges == 1)
         rows.append(dict(core=group, bars=counts[group], size=len(group),
-                         returns=max(0, len(lengths)-1),
+                         returns=max(0, len(lengths)-1),  # 참고용, 점수에는 미사용
+                         recur=int((lengths >= min_run).sum()),
                          longest_steps=5 * int(max(lengths, default=0))))
     for start, end, group in bars:
         if not presence[group][(start-1)//5:end//5].all():
             raise ValueError(f'SVG core와 원 분할 불일치: {start}–{end}, {group}. 같은 run과 Louvain 분할을 확인하세요.')
     table = pd.DataFrame(rows)
-    metrics = ['bars', 'size', 'returns', 'longest_steps']
+    metrics = ['bars', 'size', 'recur', 'longest_steps']  # [수정 A-1] returns → recur
     table['score'] = table[metrics].rank(pct=True).mean(axis=1)
-    table = table.sort_values(['score', 'longest_steps', 'returns', 'size', 'bars'],
+    table = table.sort_values(['score', 'longest_steps', 'recur', 'size', 'bars'],
                               ascending=False, kind='stable')
     winner = table.iloc[0].core
     snapshots = []

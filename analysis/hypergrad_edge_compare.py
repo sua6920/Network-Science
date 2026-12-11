@@ -15,14 +15,36 @@ where |= {f"n{i}": ("layer3.weight", i-31) for i in range(31, 41)}
 pairs = list(itertools.combinations(nodes, 2))
 
 W = [torch.load(run/"weights"/f"step_{t:04d}.pt")["state_dict"] for t in range(T+1)]
+with_bias = "--bias" in sys.argv  # 편향 항 −g_b·u_b 포함 여부
+cache = run/"hypergrad_update1.npy"
 H = np.zeros((T, 40))
+if cache.exists():
+    H = np.load(cache)
 for t in range(1, T+1):
+    if cache.exists(): break
     g = torch.load(run/"gradients"/f"step_{t:04d}.pt")[probe]
     for k, n in enumerate(nodes):
         key, i = where[n]; u = W[t][key][i] - W[t-1][key][i]
         H[t-1, k] = -(g[n].double() @ u.double()).item()
-np.save(run/"hypergrad_update1.npy", H)
-print(f"h 계산 완료: {H.shape}, 양수 비율 {np.mean(H>0):.3f}")
+if not cache.exists(): np.save(cache, H)
+print(f"h(가중치) : {H.shape}, 양수 비율 {np.mean(H>0):.3f}")
+if with_bias:
+    Hb = np.zeros((T, 40))
+    for t in range(1, T+1):
+        gb = torch.load(run/"bias_gradients"/f"step_{t:04d}.pt")[probe]
+        for k, n in enumerate(nodes):
+            key, i = where[n]; key = key.replace("weight", "bias")
+            Hb[t-1, k] = -(gb[n].double() * (W[t][key][i] - W[t-1][key][i]).double()).item()
+    np.save(run/"hypergrad_bias_update1.npy", Hb)
+    Hf = H + Hb
+    share = np.abs(Hb) / (np.abs(H) + np.abs(Hb) + 1e-30)
+    flip = np.sign(Hf) != np.sign(H)
+    print("== 편향 항의 효과 (층별: |편향항|/(|가중치항|+|편향항|) 중앙값, 부호 뒤집힘 비율, h_W와 h_W+b 시계열 상관 중앙값)")
+    for name, sl in [("층1 n1-10", slice(0, 10)), ("층2 n11-30", slice(10, 30)), ("층3 n31-40", slice(30, 40)), ("전체", slice(0, 40))]:
+        cc = [np.corrcoef(H[:, k], Hf[:, k])[0, 1] for k in range(40)[sl]]
+        print(f"  {name:10s} 비중 {np.median(share[:, sl]):.3f}  부호 뒤집힘 {flip[:, sl].mean():.3f}  상관 {np.median(cc):.3f}")
+    H = Hf
+    print(f"이후 비교는 h = 가중치항 + 편향항 사용. 양수 비율 {np.mean(H>0):.3f}")
 
 def corr(x, y):
     if np.ptp(x) == 0 or np.ptp(y) == 0: return np.nan

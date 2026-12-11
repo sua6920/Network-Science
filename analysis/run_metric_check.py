@@ -12,6 +12,8 @@ lab = np.array([[next(k for k, c in enumerate(comms) if n in c) for n in nodes] 
 T = len(lab)
 pairs = list(itertools.combinations(range(40), 2))
 rng = np.random.default_rng(42)
+import json
+RES = {}
 
 def co(L):  # T x 780 bool
     return np.stack([L[:, a] == L[:, b] for a, b in pairs], axis=1)
@@ -48,6 +50,8 @@ def lengths(Xs):
         s, e = runs(Xs[:, k]); R += list(e - s); G += list(s[1:] - e[:-1])
     return np.array(R), np.array(G)
 R, G = lengths(X); Rn, Gn = lengths(np.concatenate(nulls[:20], axis=1))
+RES["run_len"] = {"obs": np.bincount(np.minimum(R, 10))[1:].tolist(), "null": (np.bincount(np.minimum(Rn, 10))[1:] / 20).tolist()}
+RES["gap_len"] = {"obs": np.bincount(np.minimum(G, 10))[1:].tolist(), "null": (np.bincount(np.minimum(Gn, 10))[1:] / 20).tolist()}
 print("== run 길이 (스냅샷) 분포: 관측 / null")
 for v in [1, 2, 3, 4, 6, 10]:
     print(f"  run={v}{'+' if v==10 else ''}: {np.mean(R>=v if v==10 else R==v):.3f} / {np.mean(Rn>=v if v==10 else Rn==v):.3f}")
@@ -68,6 +72,7 @@ for g in [0, 1, 2]:
             sig = F[:, j] > thr
             cov = len({i for k in np.flatnonzero(sig) for i in pairs[k]})
             res.append((sig.sum(), cov))
+        RES.setdefault("sig", []).append(dict(g=g, l=l, n_sig=int(res[0][0]), neurons=int(res[0][1]), longest_sig=int(res[1][0])))
         print(f" {g}  {l} | {res[0][0]:4d} {res[0][1]:3d} | {res[1][0]:4d} {res[1][1]:3d} | {F[:,0].mean():.2f}/{Fn[:,:,0].mean():.2f}")
 
 # 3) 예측 타당도: 앞 100장 지표 → 뒤 100장 동시소속률 (Spearman)
@@ -81,7 +86,7 @@ for g in [0, 1, 2]:
         cand[f"N_l g={g} l={l}"] = feats(Xa, g, l)[:, 0]
     cand[f"longest g={g}"] = feats(Xa, g, 1)[:, 1]
 for k, v in cand.items():
-    r, p = spearmanr(v, future); print(f"  {k:18s} ρ={r:.3f}")
+    r, p = spearmanr(v, future); print(f"  {k:18s} ρ={r:.3f}"); RES.setdefault("rho", {})[k] = r
 # coverage를 통제한 부분 순위상관 (지표가 단순 빈도 이상의 정보를 주는지)
 from scipy.stats import rankdata
 def partial(a, b, c):
@@ -90,10 +95,15 @@ def partial(a, b, c):
     return np.corrcoef(ra, rb)[0, 1]
 print("== 앞 100장 coverage 통제 후 부분 ρ")
 for k, v in cand.items():
-    if k != "coverage(앞)": print(f"  {k:18s} ρ|cov={partial(v, future, Xa.mean(0)):.3f}")
+    if k != "coverage(앞)":
+        pr = partial(v, future, Xa.mean(0)); RES.setdefault("partial", {})[k] = pr
+        print(f"  {k:18s} ρ|cov={pr:.3f}")
 
 # 4) v2 선정 core {n7,n12,n17}
 idx = [6, 11, 16]; x = (lab[:, idx] == lab[:, idx[:1]]).all(1)
 for g in [0, 1, 2]:
     xm = merge(x, g) if g else x; s, e = runs(xm); L = e - s
     print(f"\ncore n7,n12,n17 g={g}: run 수 {len(L)}, 길이 분포 {np.bincount(L)[1:].tolist()}, 최장 {L.max()}장, coverage {x.mean():.3f}")
+
+Path("analysis/results").mkdir(parents=True, exist_ok=True)
+Path("analysis/results/run_metric_check_v2seed42.json").write_text(json.dumps(RES, ensure_ascii=False, indent=1, default=float))
