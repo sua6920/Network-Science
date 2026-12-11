@@ -2,12 +2,17 @@
 from pathlib import Path
 import networkx as nx
 
+# [수정: 실험 인자, 2026-12-12 사용자 실험 지시] RUN(run 폴더), PROBE(검증 배치, 기본 update1), END(관측 마지막 step, 기본 1000)
+import os
+PROBE = os.environ.get("PROBE", "update1")
+END = int(os.environ.get("END", 1000))
+ANALYSIS = "probe1_analysis" if (PROBE, END) == ("update1", 1000) else f"{PROBE}_L{END:04d}_analysis"
 wd = 5
 
-for run in sorted(Path("outputs").glob("run_*"), reverse=True):
+for run in ([Path(os.environ["RUN"])] if "RUN" in os.environ else sorted(Path("outputs").glob("run_*"), reverse=True)):
     paths = [
-        run / "networks" / f"steps{first:04d}-{first + wd - 1:04d}_update1.graphml"
-        for first in range(1, 1001, wd)
+        run / "networks" / f"steps{first:04d}-{first + wd - 1:04d}_{PROBE}.graphml"
+        for first in range(1, END + 1, wd)
     ]
     if all(path.is_file() for path in paths):
         break
@@ -107,7 +112,7 @@ for t in range(1, len(series)):
 
 node_changes = pd.DataFrame(rows)
 
-out = run / "probe1_analysis"
+out = run / ANALYSIS
 out.mkdir(exist_ok=True)
 node_changes.to_csv(out / "node_changes.csv", index=False)
 '''
@@ -193,7 +198,7 @@ spans = spans.sort_values(
     ["span_steps", "start_step"], ascending=[False, True]
 )
 
-out = run / "probe1_analysis"
+out = run / ANALYSIS
 out.mkdir(exist_ok=True)
 spans.to_csv(out / "stable_spans.csv", index=False)
 

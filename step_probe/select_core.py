@@ -44,7 +44,7 @@ def node_order(core):
     return tuple(sorted(int(n[1:]) for n in core))
 
 
-def select_core(svg, networks, end_step=1000, min_run=3):
+def select_core(svg, networks, end_step=1000, min_run=3, probe='update1'):
     """end_step은 SVG 생성에 사용한 마지막 step. networks는 같은 run의 networks 폴더.
     [수정 2026-12-12, 사용자 결정 A-1] 재결합 지표를 returns(모든 run 수−1) 대신
     recur = 길이 min_run 스냅샷 이상인 run 수 N_ℓ 로 교체. 근거: analysis/run_metric_check.py"""
@@ -57,7 +57,7 @@ def select_core(svg, networks, end_step=1000, min_run=3):
     files, partitions = [], []
     networks = Path(networks)
     for first in range(1, end_step + 1, 5):
-        path = networks / f'steps{first:04d}-{first+4:04d}_update1.graphml'
+        path = networks / f'steps{first:04d}-{first+4:04d}_{probe}.graphml'  # [수정: probe 인자]
         graph = nx.read_graphml(path)
         if set(graph) != set(names):
             raise ValueError(f'뉴런 집합 불일치: {path}')

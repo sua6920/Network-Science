@@ -8,10 +8,16 @@ from matplotlib.ticker import MaxNLocator
 
 # ★ 여기서 표시 범위와 빨간 점선 위치를 정하세요.
 # 빨간 점선은 눈금 역할만 하고, 긴 막대를 자르지 않습니다.
-band_edges = [1, 101, 201, 301, 401, 501, 601,701,801,901,1001]
+# [수정: 실험 인자, 2026-12-12 사용자 실험 지시] RUN(run 폴더), PROBE(검증 배치, 기본 update1), END(관측 마지막 step, 기본 1000)
+import os
+PROBE = os.environ.get("PROBE", "update1")
+END = int(os.environ.get("END", 1000))
+ANALYSIS = "probe1_analysis" if (PROBE, END) == ("update1", 1000) else f"{PROBE}_L{END:04d}_analysis"
+band_edges = list(range(1, END + 2, 100)) if END % 100 == 0 else [1, END + 1]  # END=1000이면 원본과 같음
 view_start, view_end = band_edges[0], band_edges[-1] - 1
 
-files = sorted(Path("outputs").glob("run_*/probe1_analysis/stable_spans.csv"))
+files = ([Path(os.environ["RUN"]) / ANALYSIS / "stable_spans.csv"] if "RUN" in os.environ
+         else sorted(Path("outputs").glob("run_*/probe1_analysis/stable_spans.csv")))
 if not files:
     raise FileNotFoundError("outputs에서 stable_spans.csv를 찾지 못했습니다.")
 
@@ -175,5 +181,5 @@ ax.set_title("Stable core groups and member changes | validation batch 1")
 
 path = csv_path.parent / f"core_events_{view_start}-{view_end}.svg"
 fig.savefig(path, bbox_inches="tight")
-plt.show()
+plt.close(fig)  # [수정: 비대화형 실행]
 print(path.resolve())
