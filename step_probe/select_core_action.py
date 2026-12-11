@@ -1,8 +1,10 @@
 from pathlib import Path
 from select_core import select_core
 
-svg = Path("core_events_1-1000.svg")
-networks = Path("outputs/run_20261203_043330_414438/networks")
+# [수정: 경로 재지정] 원본은 cwd의 SVG와 v1 run 폴더를 고정 사용.
+# image2.py가 저장한 최신 run의 SVG와 같은 run의 networks 폴더를 사용
+svg = sorted(Path("outputs").glob("run_*/probe1_analysis/core_events_1-1000.svg"))[-1]
+networks = svg.parent.parent / "networks"
 
 print("SVG:", svg.resolve(), flush=True)
 print("네트워크 폴더:", networks.resolve(), flush=True)
