@@ -1,0 +1,8 @@
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update1 --end 1000
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update1 --end 500
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update1 --end 200
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update1 --end 100
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update2 --end 1000 --baselines 0
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update3 --end 1000 --baselines 0
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update4 --end 1000 --baselines 0
+--run outputs/run_v2_seed2_20261211_190111_017293 --probe update5 --end 1000 --baselines 0

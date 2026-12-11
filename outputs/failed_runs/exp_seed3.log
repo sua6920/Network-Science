@@ -1,0 +1,61 @@
+step 1: train loss=2.3569, elapsed=4.8s
+step 2: train loss=2.2389, elapsed=9.5s
+step 3: train loss=2.3076, elapsed=14.1s
+step 4: train loss=2.3026, elapsed=18.8s
+step 5: train loss=2.2942, elapsed=23.7s
+step 6: train loss=2.2899, elapsed=28.7s
+step 7: train loss=2.3054, elapsed=33.5s
+step 8: train loss=2.2738, elapsed=38.5s
+step 9: train loss=2.2672, elapsed=43.4s
+step 10: train loss=2.2891, elapsed=48.2s
+step 50: train loss=2.0787, elapsed=243.1s
+step 100: train loss=1.1585, elapsed=492.4s
+step 150: train loss=1.0854, elapsed=736.3s
+step 200: train loss=0.5179, elapsed=980.6s
+Epoch 1: loss=1.4285
+step 250: train loss=0.7223, elapsed=1169.2s
+step 300: train loss=0.4972, elapsed=1278.1s
+step 350: train loss=0.3235, elapsed=1295.0s
+step 400: train loss=0.2979, elapsed=1311.5s
+Epoch 2: loss=0.5228
+step 450: train loss=0.1782, elapsed=1328.2s
+step 500: train loss=0.3894, elapsed=1345.4s
+step 550: train loss=0.3733, elapsed=1472.2s
+step 600: train loss=0.4518, elapsed=1723.8s
+Epoch 3: loss=0.3994
+step 650: train loss=0.2507, elapsed=1972.1s
+step 700: train loss=0.3330, elapsed=2219.0s
+step 750: train loss=0.1875, elapsed=2420.6s
+step 800: train loss=0.3294, elapsed=2558.0s
+Epoch 4: loss=0.3458
+step 850: train loss=0.3198, elapsed=2573.7s
+step 900: train loss=0.2807, elapsed=2589.6s
+Traceback (most recent call last):
+  File "/home/user/venv/lib/python3.13/site-packages/torch/serialization.py", line 1004, in save
+    _save(
+    ~~~~~^
+        obj,
+        ^^^^
+    ...<3 lines>...
+        _disable_byteorder_record,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/user/venv/lib/python3.13/site-packages/torch/serialization.py", line 1313, in _save
+    zip_file.write_record(name, storage, num_bytes)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: basic_ios::clear: iostream error
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/network-science/step_probe/exp.py", line 176, in <module>
+    torch.save(batch_g, run / "gradients" / f"step_{step:04d}.pt")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/venv/lib/python3.13/site-packages/torch/serialization.py", line 1003, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+         ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/user/venv/lib/python3.13/site-packages/torch/serialization.py", line 835, in __exit__
+    self.file_like.write_end_of_file()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+RuntimeError: [enforce fail at inline_container.cc:671] . unexpected pos 3521664 vs 3521552

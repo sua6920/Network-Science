@@ -6,7 +6,7 @@ set -u
 PY=${PY:-python}
 export MPLBACKEND=Agg PYTHONHASHSEED=0
 RUNS="$@"   # run 폴더들 (첫 번째가 seed 42)
-JOBS=experiments/jobs.txt; : > $JOBS
+JOBS=${JOBS:-experiments/jobs.txt}; : > $JOBS
 select_core() {  # run probe L
   local log=$1/logs/select_${2}_L$(printf %04d $3).log; mkdir -p $1/logs
   for f in new_exp image2 select_core_action; do

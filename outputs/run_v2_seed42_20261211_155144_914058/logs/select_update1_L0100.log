@@ -1,0 +1,59 @@
+outputs/run_v2_seed42_20261211_155144_914058 | 검증 배치 1 | 그래프 20개 | 뉴런 40개
+0.8239547459107541
+['n30']
+node  start_step  end_step  snapshots  span_steps               core
+ n33          46        75          6          30           n33, n38
+ n38          46        75          6          30           n33, n38
+ n11          41        65          5          25      n11, n38, n39
+ n38          41        65          5          25      n11, n38, n39
+ n39          41        65          5          25      n11, n38, n39
+ n31          21        40          4          20           n31, n36
+ n36          21        40          4          20           n31, n36
+ n28          26        45          4          20           n28, n31
+ n31          26        45          4          20           n28, n31
+  n4          41        60          4          20  n4, n11, n38, n39
+ n11          41        60          4          20  n4, n11, n38, n39
+ n38          41        60          4          20  n4, n11, n38, n39
+ n39          41        60          4          20  n4, n11, n38, n39
+ n11          46        65          4          20 n11, n33, n38, n39
+ n33          46        65          4          20 n11, n33, n38, n39
+ n39          46        65          4          20 n11, n33, n38, n39
+ n29          56        75          4          20      n29, n33, n38
+ n33          56        75          4          20      n29, n33, n38
+ n38          56        75          4          20      n29, n33, n38
+  n5           6        20          3          15        n5, n8, n17
+ width_snapshots  width_steps  n_bands  spark_total  spark_cut  persistent_coverage
+               5           25        4          137         70             0.073028
+
+판정: 검출된 spark를 모두 보존하는 고정 폭이 없습니다.
+가장 적게 잘리는 후보: 25 step
+/home/user/network-science/outputs/run_v2_seed42_20261211_155144_914058/update1_L0100_analysis/core_events_1-100.svg
+SVG: /home/user/network-science/outputs/run_v2_seed42_20261211_155144_914058/update1_L0100_analysis/core_events_1-100.svg
+네트워크 폴더: /home/user/network-science/outputs/run_v2_seed42_20261211_155144_914058/networks
+update1의 GraphML (step ≤ 100): 20개 / 예상 20개
+core 점수와 후보 네트워크의 평균 ARI를 계산하는 중...
+지표별 상위 5개 (크기는 노드 수, 길이는 step)
+bars [((33, 38), 1), ((11, 38, 39), 1), ((4, 9, 18, 22), 1), ((8, 25, 27, 36), 1), ((22, 32, 37, 39), 1)]
+size [((2, 7, 8, 11, 17, 22, 27, 37), 8), ((10, 13, 15, 20, 21, 26, 29, 32), 8), ((11, 20, 21, 27, 29, 33, 38, 39), 8), ((24, 28, 31, 37, 38, 40), 6), ((26, 28, 29, 33, 38), 5)]
+recur [((33, 38), 2), ((28, 31), 2), ((8, 27), 2), ((11, 27), 2), ((22, 37), 2)]
+longest_steps [((33, 38), 35), ((8, 27), 30), ((11, 38, 39), 25), ((5, 13), 25), ((11, 27), 25)]
+선정 core (33, 38)
+ end_step                                                                                 path  mean_ari
+       60 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0056-0060_update1.graphml  0.100063
+       80 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0076-0080_update1.graphml  0.093054
+       50 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0046-0050_update1.graphml  0.085027
+       75 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0071-0075_update1.graphml  0.075721
+       10 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0006-0010_update1.graphml  0.070022
+       65 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0061-0065_update1.graphml  0.064933
+       15 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0011-0015_update1.graphml  0.061579
+       55 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0051-0055_update1.graphml  0.059676
+       20 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0016-0020_update1.graphml  0.059317
+       35 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0031-0035_update1.graphml  0.058965
+       95 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0091-0095_update1.graphml  0.057567
+       70 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0066-0070_update1.graphml  0.054481
+기준 네트워크 outputs/run_v2_seed42_20261211_155144_914058/networks/steps0056-0060_update1.graphml
+
+선정된 core: ['n33', 'n38']
+기준 네트워크: outputs/run_v2_seed42_20261211_155144_914058/networks/steps0056-0060_update1.graphml
+뉴런별 커뮤니티: {'n1': np.int64(0), 'n2': np.int64(6), 'n3': np.int64(1), 'n4': np.int64(6), 'n5': np.int64(7), 'n6': np.int64(6), 'n7': np.int64(6), 'n8': np.int64(7), 'n9': np.int64(7), 'n10': np.int64(2), 'n11': np.int64(6), 'n12': np.int64(7), 'n13': np.int64(7), 'n14': np.int64(3), 'n15': np.int64(7), 'n16': np.int64(7), 'n17': np.int64(6), 'n18': np.int64(4), 'n19': np.int64(7), 'n20': np.int64(6), 'n21': np.int64(6), 'n22': np.int64(7), 'n23': np.int64(5), 'n24': np.int64(7), 'n25': np.int64(7), 'n26': np.int64(6), 'n27': np.int64(6), 'n28': np.int64(7), 'n29': np.int64(6), 'n30': np.int64(8), 'n31': np.int64(7), 'n32': np.int64(6), 'n33': np.int64(6), 'n34': np.int64(7), 'n35': np.int64(7), 'n36': np.int64(7), 'n37': np.int64(7), 'n38': np.int64(6), 'n39': np.int64(6), 'n40': np.int64(7)}
+저장된 그림: /home/user/network-science/outputs/run_v2_seed42_20261211_155144_914058/update1_L0100_analysis/steps0056-0060_update1_core.png

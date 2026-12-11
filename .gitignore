@@ -8,3 +8,8 @@ outputs/run_*/networks/*
 !outputs/run_*/networks/*_update1.graphml
 !outputs/run_*/networks/*_update1_gephi.graphml
 __pycache__/
+# 2026-12-12: seed별 가중치·Adam·rng는 data_archive/<버전>/ 의 LFS 압축본으로 보관 (seed42는 이전에 커밋됨)
+outputs/run_*/weights/
+outputs/run_*/optimizer/
+outputs/run_*/rng/
+!outputs/run_*/networks/*_update[1-5].graphml
