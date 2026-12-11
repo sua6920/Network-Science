@@ -1,0 +1,412 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d0" for="edge" attr.name="weight" attr.type="double" />
+  <graph edgedefault="undirected">
+    <node id="n1" />
+    <node id="n2" />
+    <node id="n3" />
+    <node id="n4" />
+    <node id="n5" />
+    <node id="n6" />
+    <node id="n7" />
+    <node id="n8" />
+    <node id="n9" />
+    <node id="n10" />
+    <node id="n11" />
+    <node id="n12" />
+    <node id="n13" />
+    <node id="n14" />
+    <node id="n15" />
+    <node id="n16" />
+    <node id="n17" />
+    <node id="n18" />
+    <node id="n19" />
+    <node id="n20" />
+    <node id="n21" />
+    <node id="n22" />
+    <node id="n23" />
+    <node id="n24" />
+    <node id="n25" />
+    <node id="n26" />
+    <node id="n27" />
+    <node id="n28" />
+    <node id="n29" />
+    <node id="n30" />
+    <node id="n31" />
+    <node id="n32" />
+    <node id="n33" />
+    <node id="n34" />
+    <node id="n35" />
+    <node id="n36" />
+    <node id="n37" />
+    <node id="n38" />
+    <node id="n39" />
+    <node id="n40" />
+    <edge source="n1" target="n2">
+      <data key="d0">0.9345623662865029</data>
+    </edge>
+    <edge source="n1" target="n15">
+      <data key="d0">0.658847602627269</data>
+    </edge>
+    <edge source="n1" target="n35">
+      <data key="d0">0.7041506150011724</data>
+    </edge>
+    <edge source="n1" target="n37">
+      <data key="d0">0.8043649870431402</data>
+    </edge>
+    <edge source="n1" target="n40">
+      <data key="d0">0.8508780316382346</data>
+    </edge>
+    <edge source="n2" target="n13">
+      <data key="d0">0.6683121595598897</data>
+    </edge>
+    <edge source="n2" target="n15">
+      <data key="d0">0.766371173823547</data>
+    </edge>
+    <edge source="n2" target="n21">
+      <data key="d0">0.5798611995781712</data>
+    </edge>
+    <edge source="n2" target="n35">
+      <data key="d0">0.8600021231669803</data>
+    </edge>
+    <edge source="n2" target="n37">
+      <data key="d0">0.922044897467171</data>
+    </edge>
+    <edge source="n2" target="n40">
+      <data key="d0">0.7017034744012761</data>
+    </edge>
+    <edge source="n4" target="n5">
+      <data key="d0">0.8824040080442682</data>
+    </edge>
+    <edge source="n4" target="n8">
+      <data key="d0">0.6060480106904685</data>
+    </edge>
+    <edge source="n4" target="n9">
+      <data key="d0">0.8147961618288276</data>
+    </edge>
+    <edge source="n4" target="n10">
+      <data key="d0">0.8128081083451969</data>
+    </edge>
+    <edge source="n4" target="n22">
+      <data key="d0">0.9436017324216475</data>
+    </edge>
+    <edge source="n5" target="n9">
+      <data key="d0">0.6836009292579931</data>
+    </edge>
+    <edge source="n5" target="n10">
+      <data key="d0">0.6347469931452108</data>
+    </edge>
+    <edge source="n5" target="n22">
+      <data key="d0">0.8432859006752179</data>
+    </edge>
+    <edge source="n6" target="n12">
+      <data key="d0">0.6879999945534475</data>
+    </edge>
+    <edge source="n6" target="n17">
+      <data key="d0">0.5496798741581161</data>
+    </edge>
+    <edge source="n6" target="n18">
+      <data key="d0">0.630601755978573</data>
+    </edge>
+    <edge source="n6" target="n23">
+      <data key="d0">0.6894146858307278</data>
+    </edge>
+    <edge source="n6" target="n24">
+      <data key="d0">0.6018115376087467</data>
+    </edge>
+    <edge source="n6" target="n25">
+      <data key="d0">0.7541578295732078</data>
+    </edge>
+    <edge source="n6" target="n28">
+      <data key="d0">0.5892174569789494</data>
+    </edge>
+    <edge source="n6" target="n29">
+      <data key="d0">0.6702428290384201</data>
+    </edge>
+    <edge source="n6" target="n31">
+      <data key="d0">0.5260061648425545</data>
+    </edge>
+    <edge source="n6" target="n39">
+      <data key="d0">0.8284430225757183</data>
+    </edge>
+    <edge source="n7" target="n9">
+      <data key="d0">0.8452983746735686</data>
+    </edge>
+    <edge source="n7" target="n22">
+      <data key="d0">0.6661305239956801</data>
+    </edge>
+    <edge source="n8" target="n13">
+      <data key="d0">0.6841030562243794</data>
+    </edge>
+    <edge source="n8" target="n21">
+      <data key="d0">0.5295147592830524</data>
+    </edge>
+    <edge source="n9" target="n10">
+      <data key="d0">0.6281761586275957</data>
+    </edge>
+    <edge source="n9" target="n22">
+      <data key="d0">0.9372555997951763</data>
+    </edge>
+    <edge source="n10" target="n22">
+      <data key="d0">0.7643720914700505</data>
+    </edge>
+    <edge source="n11" target="n15">
+      <data key="d0">0.6496507320569002</data>
+    </edge>
+    <edge source="n11" target="n16">
+      <data key="d0">0.6156369706008725</data>
+    </edge>
+    <edge source="n11" target="n19">
+      <data key="d0">0.6000321208813636</data>
+    </edge>
+    <edge source="n11" target="n20">
+      <data key="d0">0.883286217023635</data>
+    </edge>
+    <edge source="n11" target="n26">
+      <data key="d0">0.7782785907348314</data>
+    </edge>
+    <edge source="n11" target="n33">
+      <data key="d0">0.8723479491319308</data>
+    </edge>
+    <edge source="n11" target="n34">
+      <data key="d0">0.8732391237148679</data>
+    </edge>
+    <edge source="n11" target="n35">
+      <data key="d0">0.6008786061099368</data>
+    </edge>
+    <edge source="n12" target="n17">
+      <data key="d0">0.8991073607575123</data>
+    </edge>
+    <edge source="n12" target="n18">
+      <data key="d0">0.9167278921283747</data>
+    </edge>
+    <edge source="n12" target="n23">
+      <data key="d0">0.6459604414475945</data>
+    </edge>
+    <edge source="n12" target="n24">
+      <data key="d0">0.8770929958073242</data>
+    </edge>
+    <edge source="n12" target="n29">
+      <data key="d0">0.9444457297391221</data>
+    </edge>
+    <edge source="n12" target="n31">
+      <data key="d0">0.9004220757323095</data>
+    </edge>
+    <edge source="n12" target="n36">
+      <data key="d0">0.7251737241869071</data>
+    </edge>
+    <edge source="n12" target="n39">
+      <data key="d0">0.8028273462236936</data>
+    </edge>
+    <edge source="n13" target="n15">
+      <data key="d0">0.5336284019366037</data>
+    </edge>
+    <edge source="n13" target="n21">
+      <data key="d0">0.633509882736018</data>
+    </edge>
+    <edge source="n13" target="n35">
+      <data key="d0">0.7127302341993085</data>
+    </edge>
+    <edge source="n13" target="n37">
+      <data key="d0">0.6122221134308005</data>
+    </edge>
+    <edge source="n13" target="n38">
+      <data key="d0">0.5410296902644285</data>
+    </edge>
+    <edge source="n14" target="n23">
+      <data key="d0">0.5265097608663382</data>
+    </edge>
+    <edge source="n14" target="n31">
+      <data key="d0">0.5318856103675526</data>
+    </edge>
+    <edge source="n14" target="n32">
+      <data key="d0">0.8769625988629132</data>
+    </edge>
+    <edge source="n15" target="n20">
+      <data key="d0">0.8168712082856374</data>
+    </edge>
+    <edge source="n15" target="n26">
+      <data key="d0">0.770813747738956</data>
+    </edge>
+    <edge source="n15" target="n33">
+      <data key="d0">0.5909645123347146</data>
+    </edge>
+    <edge source="n15" target="n34">
+      <data key="d0">0.63848839028575</data>
+    </edge>
+    <edge source="n15" target="n35">
+      <data key="d0">0.9514272510070683</data>
+    </edge>
+    <edge source="n15" target="n37">
+      <data key="d0">0.9005510223602124</data>
+    </edge>
+    <edge source="n15" target="n40">
+      <data key="d0">0.5984076695328507</data>
+    </edge>
+    <edge source="n16" target="n38">
+      <data key="d0">0.5561728401196812</data>
+    </edge>
+    <edge source="n17" target="n18">
+      <data key="d0">0.7039690618620948</data>
+    </edge>
+    <edge source="n17" target="n24">
+      <data key="d0">0.9504386435520752</data>
+    </edge>
+    <edge source="n17" target="n29">
+      <data key="d0">0.9831178115376451</data>
+    </edge>
+    <edge source="n17" target="n31">
+      <data key="d0">0.8567559929286338</data>
+    </edge>
+    <edge source="n17" target="n32">
+      <data key="d0">0.6751173354676059</data>
+    </edge>
+    <edge source="n17" target="n36">
+      <data key="d0">0.9137020692530068</data>
+    </edge>
+    <edge source="n17" target="n39">
+      <data key="d0">0.565427673822387</data>
+    </edge>
+    <edge source="n18" target="n23">
+      <data key="d0">0.8422387838242297</data>
+    </edge>
+    <edge source="n18" target="n24">
+      <data key="d0">0.7022466168444361</data>
+    </edge>
+    <edge source="n18" target="n29">
+      <data key="d0">0.7783887057916504</data>
+    </edge>
+    <edge source="n18" target="n31">
+      <data key="d0">0.8187090169896125</data>
+    </edge>
+    <edge source="n18" target="n39">
+      <data key="d0">0.8770872933055719</data>
+    </edge>
+    <edge source="n19" target="n21">
+      <data key="d0">0.7755952911289609</data>
+    </edge>
+    <edge source="n19" target="n38">
+      <data key="d0">0.8115323712903012</data>
+    </edge>
+    <edge source="n20" target="n26">
+      <data key="d0">0.8787924856345094</data>
+    </edge>
+    <edge source="n20" target="n33">
+      <data key="d0">0.7665331116613968</data>
+    </edge>
+    <edge source="n20" target="n34">
+      <data key="d0">0.8230576375445562</data>
+    </edge>
+    <edge source="n20" target="n35">
+      <data key="d0">0.6869963983261513</data>
+    </edge>
+    <edge source="n20" target="n37">
+      <data key="d0">0.5784678594069371</data>
+    </edge>
+    <edge source="n21" target="n35">
+      <data key="d0">0.6643318197359536</data>
+    </edge>
+    <edge source="n21" target="n37">
+      <data key="d0">0.6062482972633535</data>
+    </edge>
+    <edge source="n21" target="n38">
+      <data key="d0">0.958951019078397</data>
+    </edge>
+    <edge source="n23" target="n28">
+      <data key="d0">0.6860685272202028</data>
+    </edge>
+    <edge source="n23" target="n29">
+      <data key="d0">0.5020005140725855</data>
+    </edge>
+    <edge source="n23" target="n31">
+      <data key="d0">0.5125170694786602</data>
+    </edge>
+    <edge source="n23" target="n39">
+      <data key="d0">0.9232496349847951</data>
+    </edge>
+    <edge source="n24" target="n29">
+      <data key="d0">0.9605285980926918</data>
+    </edge>
+    <edge source="n24" target="n31">
+      <data key="d0">0.7077472973878294</data>
+    </edge>
+    <edge source="n24" target="n32">
+      <data key="d0">0.6047842236323342</data>
+    </edge>
+    <edge source="n24" target="n36">
+      <data key="d0">0.9367713617632574</data>
+    </edge>
+    <edge source="n24" target="n39">
+      <data key="d0">0.6620818190761127</data>
+    </edge>
+    <edge source="n25" target="n28">
+      <data key="d0">0.5654353377710354</data>
+    </edge>
+    <edge source="n25" target="n39">
+      <data key="d0">0.5479929823929471</data>
+    </edge>
+    <edge source="n26" target="n33">
+      <data key="d0">0.8938206157145591</data>
+    </edge>
+    <edge source="n26" target="n34">
+      <data key="d0">0.9241051472861557</data>
+    </edge>
+    <edge source="n26" target="n35">
+      <data key="d0">0.6066491842981135</data>
+    </edge>
+    <edge source="n27" target="n28">
+      <data key="d0">0.891662301940018</data>
+    </edge>
+    <edge source="n27" target="n40">
+      <data key="d0">0.6100964609404381</data>
+    </edge>
+    <edge source="n28" target="n39">
+      <data key="d0">0.6876794201989481</data>
+    </edge>
+    <edge source="n29" target="n31">
+      <data key="d0">0.8601568216141818</data>
+    </edge>
+    <edge source="n29" target="n32">
+      <data key="d0">0.6423827798917167</data>
+    </edge>
+    <edge source="n29" target="n36">
+      <data key="d0">0.8869763112035933</data>
+    </edge>
+    <edge source="n29" target="n39">
+      <data key="d0">0.6852720183548433</data>
+    </edge>
+    <edge source="n31" target="n32">
+      <data key="d0">0.586244575647264</data>
+    </edge>
+    <edge source="n31" target="n36">
+      <data key="d0">0.6213758509286843</data>
+    </edge>
+    <edge source="n31" target="n39">
+      <data key="d0">0.5733729033864647</data>
+    </edge>
+    <edge source="n32" target="n36">
+      <data key="d0">0.6961930004391136</data>
+    </edge>
+    <edge source="n33" target="n34">
+      <data key="d0">0.9593658777679006</data>
+    </edge>
+    <edge source="n34" target="n35">
+      <data key="d0">0.5331400674907426</data>
+    </edge>
+    <edge source="n35" target="n37">
+      <data key="d0">0.9525982896831766</data>
+    </edge>
+    <edge source="n35" target="n38">
+      <data key="d0">0.5462776560852164</data>
+    </edge>
+    <edge source="n35" target="n40">
+      <data key="d0">0.570050359434108</data>
+    </edge>
+    <edge source="n37" target="n38">
+      <data key="d0">0.5288261751917968</data>
+    </edge>
+    <edge source="n37" target="n40">
+      <data key="d0">0.697836224625306</data>
+    </edge>
+  </graph>
+</graphml>

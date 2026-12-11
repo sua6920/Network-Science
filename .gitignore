@@ -1,0 +1,10 @@
+# 대용량 run 결과는 git에 올리지 않음 (보관 방식은 별도 결정)
+outputs/run_*/gradients/
+outputs/run_*/bias_gradients/
+outputs/run_*/edges/
+outputs/run_*/figures/*
+!outputs/run_*/figures/*_core.png
+outputs/run_*/networks/*
+!outputs/run_*/networks/*_update1.graphml
+!outputs/run_*/networks/*_update1_gephi.graphml
+__pycache__/
