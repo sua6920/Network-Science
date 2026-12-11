@@ -17,6 +17,9 @@ SEED = int(os.environ.get("SEED", 42))
 MAX_STEPS = int(os.environ.get("MAX_STEPS", 0))  # 0이면 전체 1000 step. 시간 측정용
 # [수정: 그림 생략, 사용자 결정 2026-12-12] 기본은 스냅샷·ARI 그림을 그리지 않음(값은 저장). FIGURES=1이면 원본처럼 그림
 DRAW_FIGURES = os.environ.get("FIGURES", "0") == "1"
+# [수정: 그래프 범위, 사용자 승인 2026-12-12] core 선정에 쓰는 검증 배치만 그래프(graphml·edges) 생성. GRAPH_PROBES=all이면 원본처럼 100개 전부
+_gp = os.environ.get("GRAPH_PROBES", "1-5")
+GRAPH_PROBES = None if _gp == "all" else {f"update{i}" for a, b in [(r.split("-") + r.split("-"))[:2] for r in _gp.split(",")] for i in range(int(a), int(b) + 1)}
 started = datetime.now()
 run = Path("outputs") / started.strftime(f"run_{VERSION}_seed{SEED}_%Y%m%d_%H%M%S_%f")
 run.mkdir(parents=True, exist_ok=False)
@@ -87,7 +90,7 @@ run_info = dict(
     started=started.isoformat(), git_commit=commit, python=sys.version.split()[0],
     platform=platform.platform(), torch=torch.__version__, torchvision=torchvision.__version__,
     numpy=numpy.__version__, networkx=networkx.__version__, num_threads=torch.get_num_threads(),
-    draw_figures=DRAW_FIGURES, lr=0.001, batch_size=30, epochs=5, probes=100, window=5, threshold=0.5, louvain_seed=42,
+    draw_figures=DRAW_FIGURES, graph_probes=_gp, lr=0.001, batch_size=30, epochs=5, probes=100, window=5, threshold=0.5, louvain_seed=42,
 )
 (run / "config.json").write_text(json.dumps(run_info, indent=2, ensure_ascii=False))
 log = Path("outputs") / "runs_log.csv"
@@ -259,6 +262,8 @@ for first in range(1, step - wd + 2, wd):
         for t in range(first, last + 1)
     ]
     for probe in updates[0]:
+        if GRAPH_PROBES is not None and probe not in GRAPH_PROBES:  # [수정: 그래프 범위]
+            continue
         # 예: probe1의 step 1, 2, 3, 4, 5만 묶음
         history = [update[probe] for update in updates]
         name = f"steps{first:04d}-{last:04d}_{probe}"
