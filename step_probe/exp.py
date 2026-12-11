@@ -12,6 +12,9 @@ import csv
 run = Path("outputs") / datetime.now().strftime("run_%Y%m%d_%H%M%S_%f")
 for folder in ("gradients", "networks", "edges", "figures"):
     (run / folder).mkdir(parents=True, exist_ok=True)
+# [저장 추가] 실제 이동량 u = θ(t) − θ(t−1) 복원용 가중치·편향, Adam 상태, 편향 그래디언트, 셔플 RNG 상태
+for folder in ("weights", "optimizer", "bias_gradients", "rng"):
+    (run / folder).mkdir(parents=True, exist_ok=True)
 
 data = MNIST( root='./data/', download=True,   train=False, transform=ToTensor())
 split = [0.6, 0.3, 0.1]
@@ -73,6 +76,16 @@ val_loader = DataLoader(
 )
 step = 0
 
+# [저장 추가] step별 저장 함수. weights/step_0000.pt = 학습 전 초기값
+def save_state(step, epoch, train_loss):
+    torch.save({
+        "step": step, "epoch": epoch, "train_loss": train_loss,
+        "state_dict": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()},
+    }, run / "weights" / f"step_{step:04d}.pt")
+    torch.save(optimizer.state_dict(), run / "optimizer" / f"step_{step:04d}.pt")
+
+save_state(0, 0, None)
+
 # 전체 epoch의 gradient 기록
 gradient_history = {}
 
@@ -80,7 +93,9 @@ gradient_history = {}
 for epoch in range(1, 6): #epoch: 5
     model.train()
     epoch_loss = 0.0
-    
+    # [저장 추가] 이 epoch의 셔플 순서를 재현할 수 있도록 DataLoader 반복 직전 RNG 상태 저장
+    torch.save(torch.get_rng_state(), run / "rng" / f"epoch_{epoch:04d}_before_shuffle.pt")
+
 
     for images, labels in train_loader: # [30, 1, 2, 28]의 1 probe를 보고 가중치 업데이트 1번  * 200번(probe 수)
         
@@ -91,10 +106,12 @@ for epoch in range(1, 6): #epoch: 5
         batch_loss.backward() #계산 
         optimizer.step() #업데이트
         step += 1
-        
-#val 
+        save_state(step, epoch, batch_loss.item())  # [저장 추가] 업데이트 직후 θ(t)와 Adam 상태
+
+#val
         model.eval()
         batch_g = {}
+        batch_bias_g = {}  # [저장 추가]
 
         for i, (images, labels) in enumerate(val_loader, start=1): # 200번 가중치 업데이트시마다 
             images, labels = images.to(device), labels.to(device)
@@ -111,8 +128,14 @@ for epoch in range(1, 6): #epoch: 5
                 )
             # probe별 gradient 저장
             batch_g["update" + str(i)] = g
+            # [저장 추가] 같은 probe backward의 편향 그래디언트 (기존 gradients 파일 형식은 그대로 둠)
+            batch_bias_g["update" + str(i)] = {
+                neuron: layer.bias.grad[idx].detach().cpu().clone()
+                for neuron, (layer, idx) in model.nodes.items()
+            }
 
         torch.save(batch_g, run / "gradients" / f"step_{step:04d}.pt")
+        torch.save(batch_bias_g, run / "bias_gradients" / f"step_{step:04d}.pt")  # [저장 추가]
         model.train()
     
         epoch_loss += batch_loss.item()  # epoch_loss: batch별 loss(matrix) 선형합
