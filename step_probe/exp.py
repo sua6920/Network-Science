@@ -15,6 +15,8 @@ import os, sys, json, platform, subprocess, time
 VERSION = "v2"
 SEED = int(os.environ.get("SEED", 42))
 MAX_STEPS = int(os.environ.get("MAX_STEPS", 0))  # 0이면 전체 1000 step. 시간 측정용
+# [수정: 그림 생략, 사용자 결정 2026-12-12] 기본은 스냅샷·ARI 그림을 그리지 않음(값은 저장). FIGURES=1이면 원본처럼 그림
+DRAW_FIGURES = os.environ.get("FIGURES", "0") == "1"
 started = datetime.now()
 run = Path("outputs") / started.strftime(f"run_{VERSION}_seed{SEED}_%Y%m%d_%H%M%S_%f")
 run.mkdir(parents=True, exist_ok=False)
@@ -85,7 +87,7 @@ run_info = dict(
     started=started.isoformat(), git_commit=commit, python=sys.version.split()[0],
     platform=platform.platform(), torch=torch.__version__, torchvision=torchvision.__version__,
     numpy=numpy.__version__, networkx=networkx.__version__, num_threads=torch.get_num_threads(),
-    lr=0.001, batch_size=30, epochs=5, probes=100, window=5, threshold=0.5, louvain_seed=42,
+    draw_figures=DRAW_FIGURES, lr=0.001, batch_size=30, epochs=5, probes=100, window=5, threshold=0.5, louvain_seed=42,
 )
 (run / "config.json").write_text(json.dumps(run_info, indent=2, ensure_ascii=False))
 log = Path("outputs") / "runs_log.csv"
@@ -244,6 +246,7 @@ def make_network(history, threshold, path):
     return graph, communities
 
 # 그래프그리기
+t_graph = time.perf_counter(); print(f"학습+probe 완료: {t_graph - t0:.1f}s", flush=True)  # [수정: 단계 시간]
 pos = nx.circular_layout(list(model.nodes))
 wd = 5
 snapshots ={}
@@ -264,6 +267,8 @@ for first in range(1, step - wd + 2, wd):
         graph, communities = make_network(history, threshold=0.5, path=path)
         snapshots.setdefault(probe, []).append((graph, communities)) #snapshots[update_batch][step][graph, communiites]
         
+        if not DRAW_FIGURES:  # [수정: 그림 생략]
+            continue
         fig, ax = plt.subplots(figsize=(8, 8))
         nx.draw_networkx(
             graph, pos=pos, ax=ax,
@@ -276,6 +281,7 @@ for first in range(1, step - wd + 2, wd):
         fig.savefig(run / "figures" / f"{name}.png", bbox_inches="tight")
         plt.close(fig)
     
+print(f"그래프 단계 완료: {time.perf_counter() - t_graph:.1f}s", flush=True)  # [수정: 단계 시간]
 # ari
 #graph의 개수: 100개 배치가 200번/5(step)=40 *5 
 #snapshots[update_batch][step][graph, communiites]
@@ -305,6 +311,11 @@ for probe, series in snapshots.items():
         steps.append((i + 1) * wd)
         prev_labels = curr_labels
 
+    # [수정: 그림 대신 값 저장] 인접 스냅샷 ARI 값을 CSV로 저장
+    with (out / f"{probe}_ari.csv").open("w", newline="") as f:
+        csv.writer(f).writerows([("end_step", "ari"), *zip(steps, ari_scores)])
+    if not DRAW_FIGURES:
+        continue
     fig, ax = plt.subplots(figsize=(10, 4))
     ax.plot(steps, ari_scores, marker="o", markersize=3)
     ax.set(xlabel="Training step", ylabel="ARI", title=probe)
