@@ -1,0 +1,156 @@
+outputs/run_v2_seed1_20261211_185143_594309 | 검증 배치 1 | 그래프 200개 | 뉴런 40개
+0.7715369705036388
+['n12', 'n21', 'n29', 'n30']
+node  start_step  end_step  snapshots  span_steps          core
+ n20           6        70         13          65      n20, n32
+ n32           6        70         13          65      n20, n32
+  n4         551       600         10          50  n4, n17, n26
+ n17         551       600         10          50  n4, n17, n26
+ n26         551       600         10          50  n4, n17, n26
+  n4         876       925         10          50       n4, n26
+ n26         876       925         10          50       n4, n26
+ n20           1        45          9          45      n20, n31
+ n31           1        45          9          45      n20, n31
+ n10         816       860          9          45      n10, n14
+ n14         816       860          9          45      n10, n14
+ n20           1        40          8          40 n20, n31, n37
+ n31           1        40          8          40 n20, n31, n37
+ n37           1        40          8          40 n20, n31, n37
+ n31           6        45          8          40 n20, n31, n32
+ n32           6        45          8          40 n20, n31, n32
+ n13         106       145          8          40      n13, n40
+ n40         106       145          8          40      n13, n40
+  n6         151       190          8          40       n6, n31
+ n31         151       190          8          40       n6, n31
+ width_snapshots  width_steps  n_bands  spark_total  spark_cut  persistent_coverage
+              40          200        5         2603        123             0.003941
+              50          250        4         2603        128             0.003622
+              25          125        8         2603        237             0.007882
+              20          100       10         2603        272             0.011533
+              10           50       20         2603        695             0.036338
+               8           40       25         2603        863             0.028572
+               5           25       40         2603       1388             0.156046
+
+판정: 검출된 spark를 모두 보존하는 고정 폭이 없습니다.
+가장 적게 잘리는 후보: 200 step
+/home/user/network-science/outputs/run_v2_seed1_20261211_185143_594309/update2_L1000_analysis/core_events_1-1000.svg
+SVG: /home/user/network-science/outputs/run_v2_seed1_20261211_185143_594309/update2_L1000_analysis/core_events_1-1000.svg
+네트워크 폴더: /home/user/network-science/outputs/run_v2_seed1_20261211_185143_594309/networks
+update2의 GraphML (step ≤ 1000): 200개 / 예상 200개
+core 점수와 후보 네트워크의 평균 ARI를 계산하는 중...
+지표별 상위 5개 (크기는 노드 수, 길이는 step)
+bars [((4, 26), 4), ((13, 36), 4), ((2, 19, 34), 3), ((23, 31), 3), ((4, 17, 26), 2)]
+size [((3, 4, 5, 7, 15, 16, 17, 19, 26, 31, 33, 37), 12), ((1, 4, 7, 11, 17, 22, 24, 26, 27, 33, 35), 11), ((1, 4, 7, 17, 20, 22, 24, 26, 27, 33, 35), 11), ((4, 5, 7, 8, 11, 22, 26, 27, 28, 35, 37), 11), ((4, 5, 7, 11, 17, 22, 26, 27, 37, 40), 10)]
+recur [((4, 26), 20), ((11, 33), 20), ((1, 26), 18), ((13, 36), 16), ((4, 17), 16)]
+longest_steps [((4, 26), 170), ((20, 32), 70), ((5, 37), 65), ((4, 17), 65), ((2, 34), 65)]
+선정 core (4, 17, 26)
+ end_step                                                                                path  mean_ari
+      540 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0536-0540_update2.graphml  0.165964
+      555 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0551-0555_update2.graphml  0.160782
+      785 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0781-0785_update2.graphml  0.159248
+      895 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0891-0895_update2.graphml  0.156086
+      855 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0851-0855_update2.graphml  0.151050
+      755 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0751-0755_update2.graphml  0.150972
+      795 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0791-0795_update2.graphml  0.150147
+      960 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0956-0960_update2.graphml  0.149708
+      415 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0411-0415_update2.graphml  0.148599
+      355 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0351-0355_update2.graphml  0.145025
+      250 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0246-0250_update2.graphml  0.144417
+      170 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0166-0170_update2.graphml  0.142417
+      380 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0376-0380_update2.graphml  0.142093
+      560 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0556-0560_update2.graphml  0.140514
+      995 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0991-0995_update2.graphml  0.140363
+      570 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0566-0570_update2.graphml  0.140190
+      680 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0676-0680_update2.graphml  0.139595
+      825 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0821-0825_update2.graphml  0.138708
+      370 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0366-0370_update2.graphml  0.138502
+      320 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0316-0320_update2.graphml  0.138404
+      565 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0561-0565_update2.graphml  0.136495
+      465 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0461-0465_update2.graphml  0.135259
+      655 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0651-0655_update2.graphml  0.135231
+      495 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0491-0495_update2.graphml  0.134512
+      525 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0521-0525_update2.graphml  0.134454
+      500 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0496-0500_update2.graphml  0.134393
+      850 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0846-0850_update2.graphml  0.133452
+      530 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0526-0530_update2.graphml  0.133081
+      635 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0631-0635_update2.graphml  0.131922
+      585 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0581-0585_update2.graphml  0.131751
+      880 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0876-0880_update2.graphml  0.131751
+      620 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0616-0620_update2.graphml  0.131664
+      750 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0746-0750_update2.graphml  0.131276
+      590 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0586-0590_update2.graphml  0.131198
+      660 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0656-0660_update2.graphml  0.129711
+      460 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0456-0460_update2.graphml  0.129691
+      595 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0591-0595_update2.graphml  0.129556
+      345 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0341-0345_update2.graphml  0.129379
+      240 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0236-0240_update2.graphml  0.128350
+      740 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0736-0740_update2.graphml  0.128309
+     1000 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0996-1000_update2.graphml  0.128063
+      295 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0291-0295_update2.graphml  0.127444
+      830 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0826-0830_update2.graphml  0.127393
+      640 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0636-0640_update2.graphml  0.127121
+      860 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0856-0860_update2.graphml  0.126689
+      420 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0416-0420_update2.graphml  0.126561
+      580 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0576-0580_update2.graphml  0.125810
+      770 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0766-0770_update2.graphml  0.125599
+      800 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0796-0800_update2.graphml  0.125495
+      925 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0921-0925_update2.graphml  0.125359
+      475 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0471-0475_update2.graphml  0.124711
+      605 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0601-0605_update2.graphml  0.124436
+      900 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0896-0900_update2.graphml  0.124060
+      910 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0906-0910_update2.graphml  0.122526
+      920 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0916-0920_update2.graphml  0.121206
+      815 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0811-0815_update2.graphml  0.121099
+      305 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0301-0305_update2.graphml  0.120954
+      245 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0241-0245_update2.graphml  0.120462
+      490 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0486-0490_update2.graphml  0.119109
+      600 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0596-0600_update2.graphml  0.119042
+      735 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0731-0735_update2.graphml  0.118265
+      575 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0571-0575_update2.graphml  0.116100
+      215 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0211-0215_update2.graphml  0.115950
+      845 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0841-0845_update2.graphml  0.115663
+      435 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0431-0435_update2.graphml  0.115255
+      425 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0421-0425_update2.graphml  0.114738
+      915 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0911-0915_update2.graphml  0.113006
+      205 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0201-0205_update2.graphml  0.112962
+      975 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0971-0975_update2.graphml  0.112741
+      225 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0221-0225_update2.graphml  0.112400
+      340 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0336-0340_update2.graphml  0.112205
+      375 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0371-0375_update2.graphml  0.111057
+      535 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0531-0535_update2.graphml  0.110836
+      905 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0901-0905_update2.graphml  0.110809
+      885 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0881-0885_update2.graphml  0.110420
+      645 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0641-0645_update2.graphml  0.110155
+      955 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0951-0955_update2.graphml  0.108980
+      360 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0356-0360_update2.graphml  0.108684
+      220 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0216-0220_update2.graphml  0.108269
+      665 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0661-0665_update2.graphml  0.108160
+      275 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0271-0275_update2.graphml  0.107666
+      290 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0286-0290_update2.graphml  0.107216
+      395 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0391-0395_update2.graphml  0.106777
+      310 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0306-0310_update2.graphml  0.106375
+      430 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0426-0430_update2.graphml  0.106065
+      350 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0346-0350_update2.graphml  0.106059
+      285 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0281-0285_update2.graphml  0.105289
+      760 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0756-0760_update2.graphml  0.105253
+      505 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0501-0505_update2.graphml  0.103375
+      335 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0331-0335_update2.graphml  0.103230
+      625 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0621-0625_update2.graphml  0.103030
+      650 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0646-0650_update2.graphml  0.102936
+      450 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0446-0450_update2.graphml  0.101341
+      775 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0771-0775_update2.graphml  0.100656
+      260 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0256-0260_update2.graphml  0.099215
+       75 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0071-0075_update2.graphml  0.095989
+      405 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0401-0405_update2.graphml  0.095791
+      135 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0131-0135_update2.graphml  0.094514
+      765 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0761-0765_update2.graphml  0.093865
+      190 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0186-0190_update2.graphml  0.093091
+      385 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0381-0385_update2.graphml  0.091314
+       80 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0076-0080_update2.graphml  0.089366
+      630 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0626-0630_update2.graphml  0.087908
+기준 네트워크 outputs/run_v2_seed1_20261211_185143_594309/networks/steps0536-0540_update2.graphml
+
+선정된 core: ['n4', 'n17', 'n26']
+기준 네트워크: outputs/run_v2_seed1_20261211_185143_594309/networks/steps0536-0540_update2.graphml
+뉴런별 커뮤니티: {'n1': np.int64(7), 'n2': np.int64(3), 'n3': np.int64(7), 'n4': np.int64(7), 'n5': np.int64(7), 'n6': np.int64(0), 'n7': np.int64(7), 'n8': np.int64(3), 'n9': np.int64(0), 'n10': np.int64(3), 'n11': np.int64(7), 'n12': np.int64(1), 'n13': np.int64(3), 'n14': np.int64(3), 'n15': np.int64(7), 'n16': np.int64(7), 'n17': np.int64(7), 'n18': np.int64(2), 'n19': np.int64(3), 'n20': np.int64(3), 'n21': np.int64(4), 'n22': np.int64(7), 'n23': np.int64(7), 'n24': np.int64(0), 'n25': np.int64(3), 'n26': np.int64(7), 'n27': np.int64(7), 'n28': np.int64(3), 'n29': np.int64(5), 'n30': np.int64(6), 'n31': np.int64(7), 'n32': np.int64(7), 'n33': np.int64(7), 'n34': np.int64(3), 'n35': np.int64(7), 'n36': np.int64(3), 'n37': np.int64(7), 'n38': np.int64(3), 'n39': np.int64(0), 'n40': np.int64(3)}
+저장된 그림: /home/user/network-science/outputs/run_v2_seed1_20261211_185143_594309/update2_L1000_analysis/steps0536-0540_update2_core.png

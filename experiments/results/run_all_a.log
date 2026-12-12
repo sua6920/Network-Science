@@ -1,0 +1,43 @@
+OK select outputs/run_v2_seed42_20261211_155144_914058 update1 L=1000 (기존 결과 사용)
+OK select outputs/run_v2_seed42_20261211_155144_914058 update1 L=500: 선정된 core: ['n15', 'n35']
+OK select outputs/run_v2_seed42_20261211_155144_914058 update1 L=200: 선정된 core: ['n15', 'n37']
+OK select outputs/run_v2_seed42_20261211_155144_914058 update1 L=100: 선정된 core: ['n33', 'n38']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update1 L=1000: 선정된 core: ['n16', 'n37', 'n38']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update1 L=500: 선정된 core: ['n9', 'n11', 'n33']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update1 L=200: 선정된 core: ['n19', 'n21', 'n33']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update1 L=100: 선정된 core: ['n19', 'n21', 'n33']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update2 L=1000: 선정된 core: ['n9', 'n21', 'n33']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update3 L=1000: 선정된 core: ['n6', 'n18', 'n27', 'n32']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update4 L=1000: 선정된 core: ['n8', 'n15', 'n27', 'n28']
+OK select outputs/run_v2_seed0_20261211_184136_340391 update5 L=1000: 선정된 core: ['n16', 'n22', 'n38']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update1 L=1000: 선정된 core: ['n9', 'n20', 'n39']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update1 L=500: 선정된 core: ['n5', 'n37']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update1 L=200: 선정된 core: ['n32', 'n36']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update1 L=100: 선정된 core: ['n32', 'n36']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update2 L=1000: 선정된 core: ['n4', 'n17', 'n26']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update3 L=1000: 선정된 core: ['n6', 'n19', 'n25']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update4 L=1000: 선정된 core: ['n11', 'n24', 'n33']
+OK select outputs/run_v2_seed1_20261211_185143_594309 update5 L=1000: 선정된 core: ['n4', 'n7', 'n26', 'n35']
+compare 작업 20개 시작
+xargs: warning: options --max-lines and --replace/-I/-i are mutually exclusive, ignoring previous --max-lines value
+OK compare --run outputs/run_v2_seed42_20261211_155144_914058 --probe update1 --end 200
+OK compare --run outputs/run_v2_seed42_20261211_155144_914058 --probe update1 --end 500
+OK compare --run outputs/run_v2_seed42_20261211_155144_914058 --probe update1 --end 1000
+OK compare --run outputs/run_v2_seed42_20261211_155144_914058 --probe update1 --end 100
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update1 --end 1000
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update1 --end 500
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update1 --end 200
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update2 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update1 --end 100
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update3 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update4 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed0_20261211_184136_340391 --probe update5 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update1 --end 1000
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update1 --end 200
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update1 --end 500
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update3 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update2 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update1 --end 100
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update4 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed1_20261211_185143_594309 --probe update5 --end 1000 --baselines 0
+전체 완료

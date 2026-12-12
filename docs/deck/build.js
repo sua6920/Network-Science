@@ -1,0 +1,367 @@
+const pptxgen = require("pptxgenjs");
+const { applyTheme } = require("/root/.claude/skills/synced/18601906-a03b-4afe-8788-a4a8425f1dde_5a3faacd-ca7b-4221-84ce-573f3891a240/pptx/scripts/apply_theme.js");
+const SZ = require("/tmp/imgsizes.json");
+const R = "/home/user/network-science/";
+
+const THEME = {
+  name: "Gradient Network",
+  headFontFace: "Malgun Gothic",
+  bodyFontFace: "Malgun Gothic",
+  colors: {
+    dk1: "1A1F2B", lt1: "FFFFFF", dk2: "16324F", lt2: "EEF2F5",
+    accent1: "0E7C86", accent2: "E39B2D", accent3: "8C96A3", accent4: "C2533F",
+    accent5: "4C8C5A", accent6: "6B5B95", hlink: "0E7C86", folHlink: "6B5B95",
+  },
+};
+const HEX = THEME.colors;
+
+const pres = new pptxgen();
+pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
+pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+pres.title = "그래디언트 공동변동 네트워크로 학습률 공유 단위를 정할 수 있는가";
+pres.author = "전수아";
+const C = pres.SchemeColor;
+const W = 13.333, H = 7.5;
+const FOOT = "그래디언트 네트워크 학습률 연구 · 2026-12-12";
+
+pres.defineSlideMaster({
+  title: "TITLE", background: { color: C.text2 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.2, w: 11.7, h: 1.8, fontSize: 38, bold: true, color: C.background1, valign: "bottom", align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.2, w: 11.7, h: 1.6, fontSize: 18, color: C.background2, valign: "top" }, text: "" } },
+  ],
+});
+pres.defineSlideMaster({
+  title: "SECTION", background: { color: C.text2 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.6, w: 11.7, h: 1.2, fontSize: 40, bold: true, color: C.background1, align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.9, w: 11.7, h: 1.2, fontSize: 18, color: C.background2 }, text: "" } },
+  ],
+  slideNumber: { x: 12.3, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: C.background2 },
+});
+pres.defineSlideMaster({
+  title: "CONTENT", background: { color: C.background1 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.3, w: 12.3, h: 0.85, fontSize: 28, bold: true, color: C.text2, valign: "middle", align: "left" }, text: "" } },
+    { text: { text: FOOT, options: { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.accent3 } } },
+  ],
+  slideNumber: { x: 12.3, y: 7.05, w: 0.6, h: 0.3, fontSize: 10, color: C.accent3 },
+});
+
+let section = "";
+function sec(title) { section = title; pres.addSection({ title }); }
+function content(title, notes) {
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+  s.addText(title, { placeholder: "title" });
+  if (notes) s.addNotes(notes);
+  return s;
+}
+function img(s, rel, x, y, w, h, name) {
+  const [pw, ph] = SZ[rel]; const r = pw / ph;
+  let iw = w, ih = w / r; if (ih > h) { ih = h; iw = h * r; }
+  s.addImage({ path: R + rel, x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih, altText: name, objectName: name });
+}
+function txt(s, text, o) { s.addText(text, Object.assign({ isTextBox: true, fontSize: 14, color: C.text1, valign: "top", margin: 0.05 }, o)); }
+function bullets(s, items, o) {
+  txt(s, items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1, paraSpaceAfter: 6 } })), o);
+}
+function card(s, x, y, w, h, head, body, fill, headColor, name, bodyColor) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill || C.background2 }, line: { type: "none" }, rectRadius: 0.08, objectName: name });
+  txt(s, head, { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.45, fontSize: 15, bold: true, color: headColor || C.text2 });
+  txt(s, body, { x: x + 0.15, y: y + 0.55, w: w - 0.3, h: h - 0.65, fontSize: 13.5, color: bodyColor || headColor || C.text1 });
+}
+function stat(s, x, y, w, big, label, color, size) {
+  txt(s, big, { x, y, w, h: 0.9, fontSize: size || 40, bold: true, color: color || C.accent1 });
+  txt(s, label, { x, y: y + 0.9, w, h: 0.6, fontSize: 12, color: C.accent3 });
+}
+function takeaway(s, text, y) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: y || 6.15, w: 12.3, h: 0.75, fill: { color: C.text2 }, line: { type: "none" }, rectRadius: 0.08, objectName: "takeaway" });
+  txt(s, text, { x: 0.7, y: (y || 6.15) + 0.08, w: 11.9, h: 0.6, fontSize: 15, color: C.background1, bold: true, valign: "middle" });
+}
+function chip(s, x, y, label, color) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 0.75, h: 0.38, fill: { color }, line: { type: "none" }, rectRadius: 0.19 });
+  txt(s, label, { x, y, w: 0.75, h: 0.38, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+}
+
+// ---------------- 1. Title ----------------
+sec("도입");
+let s = pres.addSlide({ masterName: "TITLE", sectionTitle: section });
+s.addText("그래디언트 공동변동 네트워크로\n학습률 공유 단위를 정할 수 있는가", { placeholder: "title" });
+s.addText("MNIST MLP 784→10→20→10 · v1 → v2 → v3 연구 결과 보고\n전수아 · 2026-12-12", { placeholder: "body" });
+s.addNotes("이 발표는 학습 중 그래디언트가 비슷하게 움직이는 뉴런들을 네트워크 커뮤니티로 묶어 학습률을 공유하게 하는 아이디어를 검증한 과정과 결과입니다. 결론부터 말하면 구조는 있었지만 성능 이득은 무작위 그룹과 구별되지 않았고, 그 원인과 다음 단계를 정리합니다.");
+
+// ---------------- 2. Purpose / gap / RQ ----------------
+s = content("목적, 메우려는 갭, 연구 질문",
+  "갭: 학습률 단위는 보통 전역, 파라미터별, 층별처럼 미리 정해져 있습니다. 우리는 학습 동역학에서 데이터로 찾은 '함께 움직이는 뉴런 집단'을 단위로 쓰려 했습니다. 체계적 문헌 조사는 범위 밖이고 배경 문헌은 Baydin et al. 2018입니다.");
+card(s, 0.5, 1.4, 3.9, 2.2, "목적", "학습 중 그래디언트가 비슷하게 변하는 뉴런을 네트워크 커뮤니티로 찾아, 학습률을 공유하는 단위로 쓴다");
+card(s, 4.7, 1.4, 3.9, 2.2, "갭", "학습률 단위는 전역(SGD), 파라미터별(Adam), 층별처럼 고정되어 있음. 그 중간인 '데이터로 찾은 동역학 집단'을 겨냥");
+card(s, 8.9, 1.4, 3.9, 2.2, "주 질문", "커뮤니티로 학습률을 공유하면 Adam이나 같은 크기의 무작위 그룹보다 빨리, 또는 낮은 손실로 수렴하는가?", C.text2, C.background1, "mainq", C.background1);
+const rq = [["RQ1", "구조", "그래디언트 공동변동 네트워크의 커뮤니티는 우연 이상인가?"],
+            ["RQ2", "강건성", "측정 batch·학습 seed가 바뀌어도 구조가 유지되는가?"],
+            ["RQ3", "효용", "커뮤니티 단위 학습률이 무작위 분할보다 나은가? (규칙 배정 / 튜닝)"]];
+rq.forEach(([k, h, b], i) => {
+  const y = 3.95 + i * 0.7;
+  chip(s, 0.5, y + 0.05, k, C.accent1);
+  txt(s, [{ text: h + "  ", options: { bold: true, color: C.text2 } }, { text: b }], { x: 1.45, y, w: 11.3, h: 0.5, fontSize: 15, valign: "middle" });
+});
+
+// ---------------- 3. Terms ----------------
+s = content("핵심 용어 (모든 정의는 보고서 §0)",
+  "q는 다른 뉴런과의 비교가 아니라 자기 직전 방향 유지도라는 점, 손실면적비가 ROC-AUC가 아니라는 점, 무작위 대비 백분위 0.5가 우연 수준이라는 점을 강조합니다.");
+const terms = [
+  ["probe (검증 배치)", "검증 3,000장을 30장씩 나눈 고정 배치 100개. 매 step 직후 역전파만 해서 뉴런별 그래디언트 g_i(t)를 잰다"],
+  ["s · Δs · q", "s=‖g‖ 크기, Δs 크기 증감, q=cos(g(t),g(t+1)) 자기 방향 유지도"],
+  ["엣지 점수", "5 step 창에서 corr(Δs)+corr(s)+corr(q)의 평균. > 0.5면 엣지, Louvain(seed 42)으로 커뮤니티"],
+  ["core · 기준 네트워크", "오래·반복해서 함께 묶인 뉴런 집합(core)이 들어 있는 스냅샷 중 평균 ARI 최대인 한 장"],
+  ["L (분기)", "네트워크를 보는 마지막 step. L+1부터 커뮤니티별 학습률로 학습"],
+  ["손실면적비", "분기 후 평가 손실 곡선의 평균 ÷ 기준 조건. 1 미만이면 좋음 (ROC-AUC 아님)"],
+  ["무작위 대비 백분위", "크기가 같은 무작위 분할 중 더 나쁜 비율. 0.5 = 우연 수준"],
+  ["학습률 튜닝", "단일 lr을 2배 간격 격자에서 1,000 step씩 시험해 채점 세트 손실로 고르고, 그룹 배수는 ×¼~×4 좌표 탐색"],
+];
+terms.forEach(([h, b], i) => {
+  const col = i % 2, row = Math.floor(i / 2);
+  card(s, 0.5 + col * 6.25, 1.35 + row * 1.38, 6.05, 1.25, h, b);
+});
+
+// ---------------- 4. Flow ----------------
+s = content("전체 흐름: 문제를 발견할 때마다 한 단계씩 좁혔다",
+  "각 단계는 앞 단계에서 발견한 문제를 해결하려고 시작했습니다. 아래 슬라이드에서 단계마다 결과, 좋았던 점, 다음으로 넘어간 이유를 봅니다.");
+const flow = [
+  ["a", "v1", "원 파이프라인\ncore {n2,n25,n39}", "seed 없음 → 재현 불가"],
+  ["a-1", "v2", "seed 고정·저장\ncore {n7,n12,n17}", "재결합 지표 의심"],
+  ["a-2", "A-1", "returns → N₃\n구조는 우연 이상", "엣지가 목적에 맞나?"],
+  ["a-3", "엣지", "현재 점수 유지\nh 상관 0.218 vs 0.10", "성능 검증으로"],
+  ["b", "비교", "core+R2\n이득 재현 안 됨", "원인 분리"],
+  ["b-1·2", "원인", "수준 특징 차이 없음\n수렴속도도 우연", "측정 자체 의심"],
+  ["c", "batch", "단일 batch는\n잡음 지배", "평균 + 이른 구간"],
+  ["d", "v3", "일치도 2–3배↑\nnetwork ≈ random", "제안: 층+네트워크"],
+];
+flow.forEach(([k, h, b, nx], i) => {
+  const x = 0.5 + i * 1.57;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.6, w: 1.45, h: 2.6, fill: { color: i >= 4 ? C.background2 : C.background2 }, line: { color: i === 7 ? HEX.accent2 : HEX.accent3, width: i === 7 ? 2 : 0.75 }, rectRadius: 0.08 });
+  chip(s, x + 0.35, 1.75, k, i < 4 ? C.accent1 : (i < 7 ? C.accent4 : C.accent2));
+  txt(s, h, { x: x + 0.05, y: 2.25, w: 1.35, h: 0.4, fontSize: 15, bold: true, color: C.text2, align: "center" });
+  txt(s, b, { x: x + 0.05, y: 2.75, w: 1.35, h: 1.4, fontSize: 12.5, align: "center" });
+  txt(s, "→ " + nx, { x, y: 4.35, w: 1.45, h: 0.8, fontSize: 11, color: C.accent3, align: "center" });
+});
+txt(s, [{ text: "청록 = 구조 검증(긍정 결과)   ", options: { color: C.accent1, bold: true } }, { text: "적갈 = 효용 검증(부정 결과)   ", options: { color: C.accent4, bold: true } }, { text: "주황 = 최신 단계", options: { color: C.accent2, bold: true } }], { x: 0.5, y: 5.5, w: 12.3, h: 0.4, fontSize: 14 });
+
+// ---------------- Section: methods & results ----------------
+sec("방법론과 결과");
+s = pres.addSlide({ masterName: "SECTION", sectionTitle: section });
+s.addText("방법론과 결과", { placeholder: "title" });
+s.addText("a → a-1 → a-2 → a-3 → b → b-1·b-2 → c → d", { placeholder: "body" });
+
+// a: v1
+s = content("a. v1 원 파이프라인: '전체 군집' 대신 '지속되는 core'를 보다",
+  "v1은 학교 GPU에서 실행했고 그 그림들(641–645, v1 SVG, ARI 100장)은 git에 없습니다. 그래서 수치는 원 결정 문서에서 인용했고, 그림은 같은 파이프라인의 v2 결과로 다음 슬라이드에서 보여 줍니다.");
+const steps = [["1", "관측", "Adam 0.001, 1,000 step. 매 step 후 probe 100개 그래디언트 저장"], ["2", "네트워크", "probe별 5 step 창 → 엣지 점수 → Louvain\n(probe당 스냅샷 200장)"], ["3", "시간 추적", "인접 스냅샷 교체율 J < 0.79로 이어지는 stable span"], ["4", "core 선정", "표시 빈도·크기·재결합·최장 유지의 백분위 평균"], ["5", "기준 네트워크", "core가 함께 있는 스냅샷 중 평균 ARI 최대 1장"]];
+steps.forEach(([n, h, b], i) => {
+  const y = 1.4 + i * 0.88;
+  chip(s, 0.5, y + 0.12, n, C.accent1);
+  txt(s, h, { x: 1.45, y, w: 1.9, h: 0.6, fontSize: 15, bold: true, color: C.text2, valign: "middle" });
+  txt(s, b, { x: 3.35, y, w: 4.2, h: 0.75, fontSize: 12.5, valign: "middle" });
+});
+card(s, 8.0, 1.4, 4.8, 2.1, "v1 결과 (원 md)", "막대 416개, 라벨 375개 → core {n2, n25, n39}\n기준 네트워크 steps0641-0645_update1");
+card(s, 8.0, 3.7, 4.8, 2.2, "좋았던 점 · 의의", "전체 분할은 계속 바뀌어도 일부 뉴런은 반복해서 함께 묶인다는 관찰을 정식화. '누가 공유할지(커뮤니티)'와 '얼마로(lr 방향)'를 나눈 설계 원칙", C.background2);
+takeaway(s, "→ a-1로: seed가 데이터 분할에만 있어 재현 불가, 실제 이동 u·Adam 상태 미저장, 1–1000을 다 보고 고른 사후 선정");
+
+// a-1: v2
+s = content("a-1. v2: 같은 seed면 비트 단위로 재현된다",
+  "seed, cuda 자동 선택, 그림 KeyError만 고치고 저장 항목을 추가했습니다. 엣지 점수 함수는 바꾸지 않았습니다. 1위와 2위 평균 ARI 차이가 0.0003이라 선택이 불안정하다는 점이 다음 단계의 출발점입니다.");
+img(s, "outputs/run_v2_seed42_20261211_155144_914058/figures/steps0721-0725_update1_core.png", 0.5, 1.25, 7.6, 3.6, "v2 기준 네트워크");
+img(s, "outputs/run_v2_seed42_20261211_155144_914058/ari/update1_ari.png", 0.5, 4.85, 7.6, 1.35, "v2 인접 스냅샷 ARI");
+stat(s, 8.5, 1.35, 4.3, "{n7, n12, n17}", "v2 core · 기준 steps0721-0725 · 5개 커뮤니티 (14/13/11, 단독 n3·n30)");
+stat(s, 8.5, 2.95, 4.3, "0.0003", "평균 ARI 1위(0.1333)와 2위(0.1330)의 차이 → 선택이 불안정");
+card(s, 8.5, 4.5, 4.3, 1.55, "좋았던 점 · 의의", "같은 출발점·배치 순서를 공유하는 쌍대 비교가 가능해짐. v1과 core가 달라 seed 강건성 검증의 근거가 됨");
+takeaway(s, "→ a-2로: 재결합(returns)이 1장짜리 깜빡임도 세서 우연한 변동에 점수를 주는 것 아닌가?", 6.3);
+
+// a-2
+s = content("a-2. A-1: 재결합은 '자주'가 아니라 '길게'일 때 의미 있다",
+  "null은 스냅샷마다 커뮤니티 라벨을 섞은 것 200회입니다. returns는 유의 쌍 35개로 우연 기대치 39개와 같고, N₃는 228개입니다. 사용자 가설(길이로 판정하면 너무 많이 탈락)은 데이터로 기각했습니다. core는 그대로 유지됐습니다.");
+img(s, "analysis/figures/fig2_Nl_significance.png", 0.5, 1.3, 5.6, 3.5, "fig2 N_l 유의성");
+img(s, "analysis/figures/fig3_predictive_validity.png", 6.3, 1.3, 6.5, 2.3, "fig3 예측 타당도");
+stat(s, 6.4, 3.55, 3.0, "35 → 228", "null보다 유의한 쌍: returns → N₃ (우연 기대 39)");
+stat(s, 9.7, 3.55, 3.1, "+0.11", "coverage 통제 후 N₃의 추가 예측력 (returns −0.09)");
+card(s, 0.5, 5.0, 12.3, 1.05, "좋았던 점 · 의의 (RQ1 첫 긍정 증거)", "공동소속 run은 null보다 덜 자주, 더 길게 나타남 → 우연으로 설명되지 않는 지속적 구조. 근거: fig1–3, fig5 · analysis/run_metric_check.py");
+takeaway(s, "→ a-3로: core 선정은 정리됨. 그런데 엣지 자체가 '학습률 공유'라는 목적에 맞는 관계를 담는가?", 6.15);
+
+// a-3
+s = content("a-3. 현재 엣지로 묶은 그룹은 다음 구간 학습률 신호를 함께 움직인다",
+  "h = −g·u는 직전 이동을 키웠다면 probe 손실이 더 줄었을지를 보는 하이퍼그래디언트 신호입니다. 창 w의 그룹을 창 w+1에서 평가했습니다. 편향을 넣어도 결과가 같습니다(비중 1.6%). 단, seed 42와 probe 하나로 얻은 결과입니다.");
+img(s, "analysis/figures/fig4_edge_score_vs_hypergrad.png", 0.5, 1.35, 8.2, 2.85, "fig4 엣지 점수 vs 하이퍼그래디언트");
+stat(s, 9.0, 1.35, 3.8, "0.218", "현재 엣지 그룹의 다음 창 그룹 내 h 상관");
+stat(s, 9.0, 2.75, 3.8, "0.10", "같은 크기 무작위 그룹 (h 상관 엣지 그룹 0.159)", C.accent3);
+card(s, 0.5, 4.4, 6.0, 1.6, "좋았던 점 · 의의", "프로젝트에서 가장 강한 긍정 결과. 네트워크가 '학습률을 같은 방향으로 원하는 정도'를 무작위의 약 2배로 함께 묶음 → 원 엣지 정의 유지의 근거");
+card(s, 6.8, 4.4, 6.0, 1.6, "한계", "seed 42 · probe 1 하나. 이후 c 단계에서 단일 probe 측정이 잡음 지배임이 드러나 재검증이 필요");
+takeaway(s, "→ b로: 구조도 있고 목적에 맞는 신호도 있다. 이제 실제 학습에서 성능 이득이 나는가?", 6.15);
+
+// b design
+s = content("b. 비교 실험 설계: 무작위 분할이 핵심 대조군",
+  "분기는 step 1000 직후이고 2,000 step 학습합니다. R2는 커뮤니티 평균 q의 z점수로 배수를 정했습니다. 사용자 결정으로 하이퍼그래디언트를 쓰는 R1은 제외했습니다. 학습률 결정용 probe 1–50과 평가용 51–100+test를 분리했습니다.");
+const arms = [["①", "Adam 0.001", "기준선"], ["②", "Adam-HD", "일반 lr 적응 대비"], ["③", "core 분할 + R2", "연구 가설"], ["④", "직전 스냅샷 + R2", "'고르는 과정'의 효과"], ["⑤", "seed 0–3 각자", "seed 재현성"], ["⑥", "무작위 분할 ×20 + R2", "'누구와 묶었나'의 효과"]];
+arms.forEach(([k, h, b], i) => {
+  const col = i % 3, row = Math.floor(i / 3);
+  card(s, 0.5 + col * 4.15, 1.35 + row * 1.35, 3.95, 1.2, k + " " + h, b, i === 5 ? C.text2 : C.background2, i === 5 ? C.background1 : C.text2, "arm" + i, i === 5 ? C.background1 : C.text1);
+});
+bullets(s, [
+  "R2 배수: 2^clip(z, −1, 1), z = 커뮤니티 평균 q̄의 커뮤니티 간 z점수 → lr 0.0005–0.002, 분기 후 고정",
+  "강건성: seed {0,1,2,3} × 검증 배치 2–5 = 16회 · 관측 길이 절제 L = 500, 200, 100",
+  "평가: probe 51–100 + test 2,500장의 손실면적비, 배치 순서 3개 · 총 core 선정 36건, 실패 0",
+], { x: 0.5, y: 4.2, w: 12.3, h: 1.8, fontSize: 14 });
+
+// b result
+s = content("b 결과. seed 42의 '95%'는 재현되지 않았다",
+  "seed 42 본 실험에서 core는 무작위 20개 중 95%보다 좋았지만, 36건 전체 백분위는 0.05–1.0에 고르게 퍼져 평균 0.50입니다. 로직이 같은지 재선정으로 확인했고, seed 5개 중 하나가 우연히 0.95 이상일 확률은 약 23%입니다.");
+img(s, "docs/figures/R2_v2_comparison_core_vs_random.png", 0.5, 1.3, 8.6, 2.9, "R2 core vs 무작위");
+img(s, "docs/figures/R1_accuracy_by_step.png", 9.3, 1.3, 3.5, 2.0, "R1 천장 효과");
+txt(s, "분기 시점 test 정확도 0.890 (표준오차 약 1%p)", { x: 9.3, y: 3.35, w: 3.5, h: 0.6, fontSize: 11, color: C.accent3 });
+stat(s, 0.6, 4.3, 3.0, "0.50", "36건 무작위 대비 백분위 평균 (우연 0.5)", C.accent4);
+stat(s, 3.9, 4.3, 3.0, "±1–2%", "모든 조건의 Adam 대비 차이 = 무작위끼리 차이", C.accent4);
+card(s, 7.2, 4.3, 5.6, 1.7, "좋았던 점 · 의의", "seed 하나만 봤다면 '효과 있음'으로 잘못 결론. 무작위 대비 백분위 + seed×batch 반복이 거짓 양성을 실제로 걸러냄 → 이 평가 틀을 v3에서도 재사용");
+takeaway(s, "→ b-1로: 실패한 것은 'core 분할 × R2' 조합. 분할 탓인가, 배정 규칙 탓인가?", 6.15);
+
+// b-1
+s = content("b-1. 원인: 커뮤니티는 '패턴'으로 나뉘는데 배정은 '수준'으로",
+  "q̄는 모든 커뮤니티에서 0.993–0.998로 거의 같았고, seed 0–2에서는 반분하면 순위가 뒤집혔습니다. seed 3의 p=0.005는 log(1−q)로 바꾸면 0.62로 사라졌습니다. 후보 특징 5개도 커뮤니티 간 차이가 무작위 그룹보다 크지 않았습니다.");
+img(s, "docs/figures/R3_community_feature_reliability.png", 0.5, 1.3, 6.4, 3.6, "R3 커뮤니티 특징 재현성");
+card(s, 7.2, 1.35, 5.6, 1.5, "관찰", "q̄_C = 0.993–0.998, 순열 p = 0.86–0.94 (seed 0–2). 특징 5개(trend·osc·vol·turn·bb) 모두 통과 seed 0–1/5");
+card(s, 7.2, 3.0, 5.6, 1.9, "해석", "엣지는 '언제 함께 오르내리는가'(공동변동)를 본다. 평균 수준은 커뮤니티마다 같다 → R2는 그래프가 구별하지 않는 성질로 lr을 정한 셈");
+card(s, 0.5, 5.05, 12.3, 0.95, "좋았던 점 · 의의", "실패 원인을 구체적으로 특정: 네트워크 구조에서 lr 값을 유도하려면 이론적 근거가 필요하다 (큰 그래디언트에 큰 lr이 유리하다는 보장 없음)");
+takeaway(s, "→ b-2·d로: 분기가 늦어서일 수도 있으니 수렴속도로 보자 / 규칙 대신 튜닝, Adam 대신 SGD도", 6.15);
+
+// b-2
+s = content("b-2. 수렴속도로 바꿔 봐도 core ≈ 무작위",
+  "새 학습 없이 기존 곡선에서 목표 정확도 도달 step을 계산했습니다. L=100(분기 시 정확도 약 57%)에서도 이득이 없어서, 분기가 늦어서라는 설명만으로는 부족합니다.");
+img(s, "docs/figures/R4_convergence_speed.png", 0.5, 1.3, 7.2, 3.9, "R4 수렴속도");
+stat(s, 8.1, 1.4, 4.7, "0.24–0.64", "core가 무작위보다 빨리 도달한 비율 (L × 목표 0.85/0.88/0.90)", C.accent4);
+stat(s, 8.1, 3.0, 4.7, "8 / 21", "L=1000, 목표 0.90에서 core가 Adam보다 빠른 경우", C.accent4);
+card(s, 8.1, 4.5, 4.7, 1.5, "좋았던 점 · 의의", "결론이 지표 선택(손실면적 vs 도달 시간)에 따른 것이 아님을 확인. 이른 분기에서도 같은 결론");
+takeaway(s, "→ c로: 'batch 1로 고른 네트워크가 다른 batch에서도 best인가?' (사용자 질문)", 6.15);
+
+// c
+s = content("c. 30장짜리 probe 하나의 그래디언트는 batch 잡음이 대부분이다",
+  "같은 step, 같은 뉴런인데 측정 batch만 바꾸면 방향 코사인이 step 200 이후 0.05 수준입니다. batch 1–5로 각각 고른 기준 분할의 ARI는 seed별 0.03–0.19이고, core도 batch마다 다릅니다. 시기와 측정량 둘 다 원인입니다.");
+img(s, "docs/figures/R5_batch_dependence_v3_agreement.png", 0.5, 1.3, 12.3, 3.3, "R5 batch 의존성과 v3 일치도");
+stat(s, 0.6, 4.7, 3.6, "0.28 → 0.05", "batch 간 그래디언트 코사인 (step 1–20 → 200 이후)", C.accent4);
+stat(s, 4.4, 4.7, 3.6, "0.03–0.19", "batch 1–5 기준 분할 간 ARI (seed 0–3)", C.accent4);
+card(s, 8.2, 4.7, 4.6, 1.35, "좋았던 점 · 의의", "v2 실패의 근본 원인 후보를 특정. 측정 설계(표본 크기·시기)에 대한 교훈");
+takeaway(s, "→ d로: 여러 batch 평균(잡음↓) + 이른 구간 step ≤ 200 (시기). 엣지 점수 식은 그대로", 6.15);
+
+// d design
+s = content("d. v3 설계: 평균 그래디언트 네트워크 + 같은 예산의 학습률 튜닝",
+  "튜닝은 사용자 지정 방식인 '배정 → val 채점 → 수정 → 재채점'입니다. 단일 lr은 SGD 0.003–0.4, Adam 0.0000625–0.008 격자(2배 간격)에서 1,000 step씩 시험해 채점 세트 손실로 고릅니다. 그 뒤 그룹 배수를 ×¼–×4 좌표 탐색으로 2회 반복합니다. 최종 평가는 2,000 step 학습 후 평가 세트에서 합니다.");
+const v3 = [["네트워크 측정", "묶음 A = probe 1–25, B = 26–50 (각 750장) 평균 그래디언트로 step 1–200 네트워크. L ∈ {100, 150, 200}"],
+            ["튜닝 채점", "반대 묶음으로 채점 (A 네트워크 → B). 측정에 쓴 이미지로 채점하지 않음"],
+            ["최종 평가", "probe 51–100 + test 2,500장, 배치 순서 3개 평균의 손실면적"]];
+v3.forEach(([h, b], i) => card(s, 0.5, 1.35 + i * 1.3, 6.2, 1.15, h, b));
+const grp = [["network", "기준 네트워크 커뮤니티", C.accent1], ["layer", "층별 3그룹", C.accent2], ["single", "전역 lr 하나만 튜닝", C.accent5], ["random ×10", "같은 크기 무작위 분할", C.accent3], ["default", "튜닝 없음 (Adam 0.001, SGD 0.1)", C.text2]];
+txt(s, "비교 그룹 (SGD · Adam 각각)", { x: 7.0, y: 1.35, w: 5.8, h: 0.4, fontSize: 15, bold: true, color: C.text2 });
+grp.forEach(([k, b, c], i) => {
+  const y = 1.85 + i * 0.68;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.0, y, w: 1.7, h: 0.5, fill: { color: c }, line: { type: "none" }, rectRadius: 0.1 });
+  txt(s, k, { x: 7.0, y, w: 1.7, h: 0.5, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+  txt(s, b, { x: 8.85, y, w: 3.95, h: 0.5, fontSize: 13, valign: "middle" });
+});
+takeaway(s, "규모: seed 5 × L 3 × 묶음 2 × 옵티마이저 2 = 60조합, 실행 780 + default 30, 실패 0", 5.4);
+
+// d result 1
+s = content("d 결과 ①: 평균하면 네트워크는 안정, '한 장 고르기'는 불안정",
+  "같은 창 분할 ARI는 평균 묶음 0.17–0.45, 단일 batch 0.04–0.24입니다. 그런데 기준 네트워크 한 장을 고르면 두 묶음이 다른 시점을 고르는 경우가 많아 ARI가 대부분 −0.02–0.25입니다. 예시는 seed 42, L=200입니다. 합의 분할은 조각나서 대안이 되지 못했습니다.");
+img(s, "outputs/v3_avgnet/seed42/avg01-25_L0200_analysis/steps0171-0175_avg01-25_core.png", 0.5, 1.3, 5.2, 3.0, "v3 A 묶음 기준 네트워크");
+img(s, "outputs/v3_avgnet/seed42/avg26-50_L0200_analysis/steps0056-0060_avg26-50_core.png", 5.9, 1.3, 3.6, 3.0, "v3 B 묶음 기준 네트워크");
+txt(s, "묶음 A: step 171–175, core {n4, n16}", { x: 0.5, y: 4.35, w: 5.2, h: 0.35, fontSize: 12, color: C.accent3, align: "center" });
+txt(s, "묶음 B: step 56–60, core {n17, n29}", { x: 5.9, y: 4.35, w: 3.6, h: 0.35, fontSize: 12, color: C.accent3, align: "center" });
+stat(s, 9.8, 1.3, 3.0, "0.17–0.45", "같은 창 분할 ARI, 평균 묶음 A vs B (단일 batch 0.04–0.24)");
+stat(s, 9.8, 2.85, 3.0, "−0.02–0.25", "기준 한 장의 분할 ARI (예외 seed 1 L=150: 0.55)", C.accent4, 30);
+card(s, 0.5, 4.8, 12.3, 1.2, "좋았던 점 · 의의", "평균 그래디언트로 측정 잡음을 줄이면 네트워크가 batch에 2–3배 안정해짐 → 그래디언트 네트워크 연구 전반에 쓸 수 있는 측정 지침");
+takeaway(s, "사용자 판단: 규칙은 못 찾아도 '두 묶음을 따로 돌려 둘 다 잘 나오면 강건' → 각각 튜닝", 6.15);
+
+// d result 2
+s = content("d 결과 ②: 튜닝해도 network ≈ random, 쓸모 있던 구조는 층뿐",
+  "Adam 0.001 대비 낮은 손실은 성과가 아닙니다. 같은 방식으로 튜닝한 Adam(대부분 0.004)이 튜닝한 SGD보다 약 9% 좋았으므로, 이 결과는 '이 분기 구간에서 Adam 0.001이 최적 lr이 아니었다'는 뜻일 뿐입니다. 그룹 튜닝은 채점 세트에서만 좋아지고 평가 세트에서 사라졌습니다(과적합).");
+img(s, "docs/figures/R6_v3_tuning.png", 0.5, 1.3, 12.3, 3.15, "R6 v3 튜닝");
+stat(s, 0.6, 4.5, 3.2, "0.56 / 0.48", "network의 무작위 대비 백분위 Adam / SGD (n=30씩, 우연 0.5)", C.accent4, 32);
+stat(s, 3.9, 4.5, 2.8, "0.985", "SGD 층별 3그룹 손실면적비 (약 1.5% 개선)", C.accent2);
+card(s, 7.0, 4.5, 5.8, 1.5, "좋았던 점 · 의의", "다이얼 수가 늘어난 효과를 무작위로 통제해 잘못된 귀인을 막음. 층(=그래디언트 크기 수준 차이)이 유효한 분리 기준이라는 실제 단서");
+takeaway(s, "튜닝 SGD < Adam 0.001은 성과 아님: 튜닝한 Adam(0.004)이 튜닝 SGD보다 약 9% 더 좋음 → 'Adam 0.001이 최적이 아니었다'", 6.15);
+
+// ---------------- Conclusions ----------------
+sec("결론과 제안");
+s = pres.addSlide({ masterName: "SECTION", sectionTitle: section });
+s.addText("결론과 제안", { placeholder: "title" });
+s.addText("구조는 있었다. 그러나 학습률 공유 단위로서의 이득은 무작위와 구별되지 않았다", { placeholder: "body" });
+
+s = content("연구 질문별 답",
+  "결론은 이 설정(MNIST, 소형 MLP, 학습 5 epoch) 범위에 한정됩니다. 모든 결론의 그림, 코드, 값 파일은 보고서 §5.4 대응표에 있습니다.");
+const ans = [
+  ["RQ1 구조", "예", "N₃ 유의 228쌍 (우연 39) · 다음 구간 그룹 내 h 상관 0.218 vs 무작위 0.10", C.accent5],
+  ["RQ2 강건성", "부분적", "단일 batch: 아니오 (코사인 0.05, ARI 0.03–0.19) · 평균: 네트워크는 2–3배↑, 기준 한 장 선정은 불안정", C.accent2],
+  ["RQ3 효용", "아니오", "R2 백분위 0.48–0.55 · 수렴속도 0.24–0.64 · 튜닝 0.56 / 0.48", C.accent4],
+  ["주 질문", "증거 없음", "Adam·무작위보다 빠르거나 낮다는 증거 없음. 층별만 SGD 약 1.5% 이득", C.accent4],
+];
+ans.forEach(([q, a, e, c], i) => {
+  const y = 1.4 + i * 1.12;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 12.3, h: 0.98, fill: { color: C.background2 }, line: { type: "none" }, rectRadius: 0.08 });
+  txt(s, q, { x: 0.7, y, w: 2.3, h: 0.98, fontSize: 16, bold: true, color: C.text2, valign: "middle" });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 3.0, y: y + 0.24, w: 1.6, h: 0.5, fill: { color: c }, line: { type: "none" }, rectRadius: 0.1 });
+  txt(s, a, { x: 3.0, y: y + 0.24, w: 1.6, h: 0.5, fontSize: 14, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+  txt(s, e, { x: 4.85, y, w: 7.8, h: 0.98, fontSize: 13.5, valign: "middle" });
+});
+takeaway(s, "실패 원인: ① 단일 batch 측정 잡음 ② 패턴으로 나뉜 커뮤니티에 수준으로 배정 ③ 한 장 선정의 불안정 ④ 효과 여지 자체가 작음(±1–2%, 천장)", 6.0);
+
+s = content("단계별로 남은 성과",
+  "부정적 결론이지만 각 단계가 남긴 것은 다음 연구에서 그대로 쓸 수 있습니다.");
+const wins = [
+  ["재현 가능한 파이프라인", "비트 단위 재현, 버전별 run 기록, LFS 아카이브, 사후 선정과 개입 시점 분리 (a-1)"],
+  ["구조의 존재", "두 종류의 null 검정으로 그래디언트 공동변동 구조가 우연 이상임을 보임 (a-2, a-3)"],
+  ["평가 틀", "무작위 분할·seed·batch·데이터 역할 분리 → 거짓 양성(seed 42의 95%)과 잘못된 귀인(튜닝 효과)을 실제로 걸러냄 (b, d)"],
+  ["측정 지침", "단일 30장 대신 평균 그래디언트를 쓰면 네트워크 일치도 2–3배 (c, d)"],
+  ["다음 단서", "층(그래디언트 크기 수준)이 유효한 분리 기준. 현재 엣지는 크기 수준을 보지 않음 (d)"],
+  ["원인 특정", "lr은 그래프가 구별하는 성질(공동변동)로 정해야 한다는 설계 교훈 (b-1)"],
+];
+wins.forEach(([h, b], i) => {
+  const col = i % 3, row = Math.floor(i / 3);
+  card(s, 0.5 + col * 4.15, 1.4 + row * 2.4, 3.95, 2.2, h, b);
+});
+
+s = content("제안: 다음은 '네트워크가 층 이상의 정보를 주는가'",
+  "P1이 추천안이며 실험 스레드에서 병렬로 진행 중이고, 결과는 이 발표에 포함되지 않았습니다. P2는 층을 다시 찾아낼 위험이 있어 P1 이후를 권합니다. P4는 사용자 결정 #7(네트워크 지표만)과 충돌하므로 결정이 필요합니다.");
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 1.4, w: 5.6, h: 4.5, fill: { color: C.text2 }, line: { type: "none" }, rectRadius: 0.08 });
+txt(s, "P1 (추천) 층 + 네트워크 세분", { x: 0.75, y: 1.6, w: 5.1, h: 0.5, fontSize: 18, bold: true, color: C.background1 });
+txt(s, [
+  { text: "각 층 안을 v3 커뮤니티로 나눠 튜닝하고, 층 + 같은 크기 무작위 세분과 비교", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true } },
+  { text: "확인: 네트워크가 층 이상의 정보를 주는가", options: { breakLine: true } },
+  { text: "위험: 그룹 수 증가 → 튜닝 과적합. 무작위 세분 대조가 필수", options: { breakLine: true } },
+  { text: "비용: 현재 코드·정의 그대로, 약 1시간 (진행 중)" },
+], { x: 0.75, y: 2.2, w: 5.1, h: 3.5, fontSize: 14, color: C.background1 });
+const props = [["P2", "엣지 점수에 크기 수준(평균 log‖g‖) 포함", "결정 필요"], ["P3", "기준 '한 장' 선정 없애기 (직전 스냅샷, 여러 분할 집계)", "제안"], ["P4", "커뮤니티 단위 온라인 lr 적응 (커뮤니티별 Adam-HD)", "결정 필요"], ["P5", "측정 표본 확대·5묶음 강건성", "보류(합의)"], ["P6", "천장 효과 완화: 더 어려운 과제·큰 모델", "제안"], ["P7", "미결: 엣지 > vs ≥, J 문턱, L=50, 그래디언트 보관", "결정 필요"]];
+props.forEach(([k, b, st], i) => {
+  const y = 1.4 + i * 0.76;
+  chip(s, 6.4, y + 0.12, k, C.accent1);
+  txt(s, b, { x: 7.3, y, w: 4.1, h: 0.65, fontSize: 13, valign: "middle" });
+  txt(s, st, { x: 11.4, y, w: 1.4, h: 0.65, fontSize: 12, bold: true, color: st === "결정 필요" ? C.accent4 : C.accent3, valign: "middle", align: "right" });
+});
+
+s = content("근거 지도: 결론마다 그림·코드·값",
+  "모든 그림, 코드, 값 파일은 저장소 sua6920/network-science, 브랜치 claude/project-thread-i0nl3h와 PR 2에 있습니다. R1–R6은 기존 CSV와 로그만 읽어 그린 요약 그림입니다. v1 그림과 모듈러리티 값은 git에 없어서 결론에 쓰지 않았습니다.");
+const rows = [
+  ["결론", "그림", "코드", "값"],
+  ["C1–C2 지속 구조, core 유지", "fig1–3, fig5, 기준 네트워크", "run_metric_check.py, select_core.py", "run_metric_check_v2seed42.log"],
+  ["C3 엣지 → 다음 구간 h 공동변동", "fig4", "hypergrad_edge_compare.py", "hypergrad_edge_compare_*.log"],
+  ["C4–C5 v2 이득 재현 안 됨, 천장", "R2, R1", "compare.py, summarize.py", "summary.csv, accuracy_by_step.csv"],
+  ["C6 수준 특징 차이 없음", "R3", "q_reliability.py, community_feature_reliability.py", "q_reliability_v2.log, *_K25/K100.log"],
+  ["C7 수렴속도도 우연", "R4", "convergence_speed.py", "logs_convergence_speed.txt"],
+  ["C8–C9 batch 잡음, 평균 효과", "R5, v3 core 그림", "batch_robustness.py, v3_set_agreement.py", "batch_robustness.log, v3_set_agreement.log"],
+  ["C10 튜닝 network ≈ random", "R6", "tune.py, summarize_v3_tune.py", "v3_tune_summary.csv, v3_tune_by_arm.csv"],
+];
+s.addTable(rows.map((r, i) => r.map(c => ({ text: c, options: { bold: i === 0, color: i === 0 ? HEX.lt1 : HEX.dk1, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? HEX.lt2 : HEX.lt1) } } }))),
+  { x: 0.5, y: 1.35, w: 12.3, colW: [3.2, 2.5, 3.6, 3.0], fontSize: 11.5, fontFace: "Malgun Gothic", border: { type: "solid", pt: 0.5, color: "D5DCE3" }, rowH: 0.52, valign: "middle" });
+txt(s, "R1–R6 생성: docs/figures/make_report_figures.py · 보고서: docs/research_report.md (PR 2)", { x: 0.5, y: 6.1, w: 12.3, h: 0.4, fontSize: 12, color: C.accent3 });
+
+(async () => {
+  await pres.writeFile({ fileName: "/tmp/deck/research_deck.pptx" });
+  await applyTheme("/tmp/deck/research_deck.pptx", THEME);
+  console.log("written");
+})();

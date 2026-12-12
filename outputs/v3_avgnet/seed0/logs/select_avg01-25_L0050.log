@@ -1,0 +1,28 @@
+outputs/v3_avgnet/seed0 | 검증 배치 1 | 그래프 10개 | 뉴런 40개
+0.8209960836186327
+[]
+node  start_step  end_step  snapshots  span_steps                           core
+  n7           1        25          5          25                        n7, n31
+ n22           1        25          5          25                       n22, n39
+ n31           1        25          5          25                        n7, n31
+ n39           1        25          5          25                       n22, n39
+  n4           6        25          4          20                    n4, n7, n31
+  n7           6        25          4          20                    n4, n7, n31
+ n31           6        25          4          20                    n4, n7, n31
+  n2          11        30          4          20                    n2, n4, n19
+  n4          11        30          4          20                    n2, n4, n19
+ n11          11        30          4          20                       n11, n23
+ n19          11        30          4          20                    n2, n4, n19
+ n23          11        30          4          20                       n11, n23
+ n16           6        20          3          15        n16, n22, n27, n39, n40
+ n22           6        20          3          15        n16, n22, n27, n39, n40
+ n27           6        20          3          15        n16, n22, n27, n39, n40
+ n39           6        20          3          15        n16, n22, n27, n39, n40
+ n40           6        20          3          15        n16, n22, n27, n39, n40
+  n2          11        25          3          15 n2, n4, n7, n19, n31, n33, n35
+  n4          11        25          3          15 n2, n4, n7, n19, n31, n33, n35
+  n7          11        25          3          15 n2, n4, n7, n19, n31, n33, n35
+Traceback (most recent call last):
+  File "/home/user/network-science/step_probe/new_exp.py", line 276, in <module>
+    raise ValueError("현재 관측 길이에서 최소 폭·등분·구간 수 조건을 만족하는 후보가 없습니다.")
+ValueError: 현재 관측 길이에서 최소 폭·등분·구간 수 조건을 만족하는 후보가 없습니다.

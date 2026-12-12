@@ -1,0 +1,38 @@
+step 1: train loss=2.2697, elapsed=0.3s
+step 2: train loss=2.2706, elapsed=0.6s
+step 3: train loss=2.2878, elapsed=0.8s
+step 4: train loss=2.3265, elapsed=1.2s
+step 5: train loss=2.2975, elapsed=1.5s
+step 6: train loss=2.3258, elapsed=1.8s
+step 7: train loss=2.2823, elapsed=2.1s
+step 8: train loss=2.2734, elapsed=2.3s
+step 9: train loss=2.3209, elapsed=2.6s
+step 10: train loss=2.2715, elapsed=3.0s
+step 50: train loss=2.1521, elapsed=16.3s
+step 100: train loss=1.9283, elapsed=33.8s
+step 150: train loss=1.3386, elapsed=49.8s
+step 200: train loss=0.9260, elapsed=66.9s
+Epoch 1: loss=1.6668
+step 250: train loss=0.7806, elapsed=84.4s
+step 300: train loss=0.5715, elapsed=101.8s
+step 350: train loss=0.4499, elapsed=119.0s
+step 400: train loss=0.5787, elapsed=135.4s
+Epoch 2: loss=0.6654
+step 450: train loss=0.2985, elapsed=151.9s
+step 500: train loss=0.4620, elapsed=168.3s
+step 550: train loss=0.4470, elapsed=184.4s
+step 600: train loss=0.3127, elapsed=199.9s
+Epoch 3: loss=0.4732
+step 650: train loss=0.4219, elapsed=217.1s
+step 700: train loss=0.4577, elapsed=234.0s
+step 750: train loss=0.5397, elapsed=249.3s
+step 800: train loss=0.2811, elapsed=265.0s
+Epoch 4: loss=0.3907
+step 850: train loss=0.4198, elapsed=280.9s
+step 900: train loss=0.2566, elapsed=297.5s
+step 950: train loss=0.4760, elapsed=314.6s
+step 1000: train loss=0.2354, elapsed=331.9s
+Epoch 5: loss=0.3419
+학습+probe 완료: 331.9s
+그래프 단계 완료: 231.0s
+/home/user/network-science/outputs/run_v2_seed1_20261211_185143_594309/probe1_analysis.pkl

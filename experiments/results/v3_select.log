@@ -1,0 +1,40 @@
+FAIL new_exp outputs/v3_avgnet/seed0 avg01-25 50 (see outputs/v3_avgnet/seed0/logs/select_avg01-25_L0050.log)
+FAIL new_exp outputs/v3_avgnet/seed0 avg26-50 50 (see outputs/v3_avgnet/seed0/logs/select_avg26-50_L0050.log)
+OK outputs/v3_avgnet/seed0 avg01-25 L=100: 선정된 core: ['n23', 'n26']
+OK outputs/v3_avgnet/seed0 avg01-25 L=150: 선정된 core: ['n9', 'n21']
+OK outputs/v3_avgnet/seed0 avg01-25 L=200: 선정된 core: ['n7', 'n9', 'n21']
+OK outputs/v3_avgnet/seed0 avg26-50 L=100: 선정된 core: ['n1', 'n23']
+FAIL new_exp outputs/v3_avgnet/seed1 avg01-25 50 (see outputs/v3_avgnet/seed1/logs/select_avg01-25_L0050.log)
+OK outputs/v3_avgnet/seed0 avg26-50 L=150: 선정된 core: ['n14', 'n33']
+OK outputs/v3_avgnet/seed0 avg26-50 L=200: 선정된 core: ['n14', 'n33']
+OK outputs/v3_avgnet/seed1 avg01-25 L=100: 선정된 core: ['n7', 'n10']
+OK outputs/v3_avgnet/seed1 avg01-25 L=150: 선정된 core: ['n2', 'n8', 'n23']
+FAIL new_exp outputs/v3_avgnet/seed1 avg26-50 50 (see outputs/v3_avgnet/seed1/logs/select_avg26-50_L0050.log)
+OK outputs/v3_avgnet/seed1 avg01-25 L=200: 선정된 core: ['n2', 'n8', 'n23']
+OK outputs/v3_avgnet/seed1 avg26-50 L=100: 선정된 core: ['n11', 'n40']
+FAIL new_exp outputs/v3_avgnet/seed2 avg01-25 50 (see outputs/v3_avgnet/seed2/logs/select_avg01-25_L0050.log)
+OK outputs/v3_avgnet/seed1 avg26-50 L=150: 선정된 core: ['n13', 'n16']
+OK outputs/v3_avgnet/seed1 avg26-50 L=200: 선정된 core: ['n13', 'n16']
+FAIL new_exp outputs/v3_avgnet/seed2 avg26-50 50 (see outputs/v3_avgnet/seed2/logs/select_avg26-50_L0050.log)
+OK outputs/v3_avgnet/seed2 avg01-25 L=100: 선정된 core: ['n31', 'n33', 'n40']
+OK outputs/v3_avgnet/seed2 avg01-25 L=150: 선정된 core: ['n6', 'n15', 'n28']
+OK outputs/v3_avgnet/seed2 avg01-25 L=200: 선정된 core: ['n15', 'n36']
+OK outputs/v3_avgnet/seed2 avg26-50 L=100: 선정된 core: ['n3', 'n6', 'n39']
+FAIL new_exp outputs/v3_avgnet/seed3 avg01-25 50 (see outputs/v3_avgnet/seed3/logs/select_avg01-25_L0050.log)
+OK outputs/v3_avgnet/seed2 avg26-50 L=150: 선정된 core: ['n2', 'n12', 'n16', 'n28']
+OK outputs/v3_avgnet/seed2 avg26-50 L=200: 선정된 core: ['n15', 'n36']
+OK outputs/v3_avgnet/seed3 avg01-25 L=100: 선정된 core: ['n5', 'n27', 'n34', 'n35']
+FAIL new_exp outputs/v3_avgnet/seed3 avg26-50 50 (see outputs/v3_avgnet/seed3/logs/select_avg26-50_L0050.log)
+OK outputs/v3_avgnet/seed3 avg01-25 L=150: 선정된 core: ['n8', 'n9', 'n36']
+OK outputs/v3_avgnet/seed3 avg01-25 L=200: 선정된 core: ['n6', 'n12']
+FAIL new_exp outputs/v3_avgnet/seed42 avg01-25 50 (see outputs/v3_avgnet/seed42/logs/select_avg01-25_L0050.log)
+OK outputs/v3_avgnet/seed3 avg26-50 L=100: 선정된 core: ['n14', 'n17', 'n32']
+OK outputs/v3_avgnet/seed3 avg26-50 L=150: 선정된 core: ['n4', 'n13', 'n20']
+OK outputs/v3_avgnet/seed3 avg26-50 L=200: 선정된 core: ['n7', 'n38', 'n39']
+FAIL new_exp outputs/v3_avgnet/seed42 avg26-50 50 (see outputs/v3_avgnet/seed42/logs/select_avg26-50_L0050.log)
+OK outputs/v3_avgnet/seed42 avg01-25 L=100: 선정된 core: ['n21', 'n22', 'n32', 'n37']
+OK outputs/v3_avgnet/seed42 avg01-25 L=150: 선정된 core: ['n8', 'n27']
+OK outputs/v3_avgnet/seed42 avg01-25 L=200: 선정된 core: ['n4', 'n16']
+OK outputs/v3_avgnet/seed42 avg26-50 L=100: 선정된 core: ['n15', 'n16', 'n37']
+OK outputs/v3_avgnet/seed42 avg26-50 L=150: 선정된 core: ['n15', 'n37']
+OK outputs/v3_avgnet/seed42 avg26-50 L=200: 선정된 core: ['n17', 'n29']

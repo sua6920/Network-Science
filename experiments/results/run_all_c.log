@@ -1,0 +1,19 @@
+OK select outputs/run_v2_seed3_20261211_201452_768986 update1 L=1000: 선정된 core: ['n28', 'n35', 'n40']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update1 L=500: 선정된 core: ['n7', 'n12', 'n25']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update1 L=200: 선정된 core: ['n8', 'n13', 'n23', 'n30']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update1 L=100: 선정된 core: ['n13', 'n34', 'n35']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update2 L=1000: 선정된 core: ['n1', 'n8', 'n17']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update3 L=1000: 선정된 core: ['n10', 'n12', 'n32']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update4 L=1000: 선정된 core: ['n16', 'n28', 'n36']
+OK select outputs/run_v2_seed3_20261211_201452_768986 update5 L=1000: 선정된 core: ['n8', 'n16', 'n17', 'n28']
+compare 작업 8개 시작
+xargs: warning: options --max-lines and --replace/-I/-i are mutually exclusive, ignoring previous --max-lines value
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update1 --end 500
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update1 --end 1000
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update1 --end 200
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update1 --end 100
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update3 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update2 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update4 --end 1000 --baselines 0
+OK compare --run outputs/run_v2_seed3_20261211_201452_768986 --probe update5 --end 1000 --baselines 0
+전체 완료
