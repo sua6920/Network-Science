@@ -9,6 +9,7 @@
     - layer: 층별 3그룹 (흔한 기준선)
     - random00..: network와 같은 그룹 크기의 무작위 분할 (같은 튜닝 예산)
     - r2: network 분할 + 기존 R2 배수(튜닝 없음, 전역 최선 학습률 위에)
+ - default: 튜닝 없음 (Adam 0.001, SGD 0.1) — 적응형 기본값 기준선
  3) 최종 평가: 튜닝된 설정으로 FINAL_STEPS 학습, 배치 순서 r=0,1,2, 평가 세트에서 20 step마다 NLL·정확도.
 세트 (데이터 분할은 v2와 동일):
  - 튜닝 세트: --tune-probes (v3 기본 운용: 네트워크 probe 1–25 → 튜닝 26–50, 네트워크 26–50 → 튜닝 1–25)
@@ -57,8 +58,9 @@ data = MNIST(root="./data/", download=False, train=False, transform=ToTensor())
 train, val, test = random_split(data, [0.6, 0.3, 0.1], generator=torch.Generator().manual_seed(42))
 load = lambda ds: next(iter(DataLoader(ds, batch_size=len(ds))))
 TRX, TRY = load(train)
-_lo, _hi = map(int, a.tune_probes.split("-"))
-TUX, TUY = load(Subset(val, range((_lo - 1) * 30, _hi * 30)))  # probe k = val[(k-1)*30 : k*30]
+_tidx = [i for r_ in a.tune_probes.split(",") for k in range(int(r_.split("-")[0]), int(r_.split("-")[-1]) + 1)
+         for i in range((k - 1) * 30, k * 30)]  # probe k = val[(k-1)*30 : k*30]; "1-10,21-50" 형식 허용
+TUX, TUY = load(Subset(val, _tidx))
 EVX, EVY = load(ConcatDataset([Subset(val, range(1500, 3000)), test]))
 TEX, TEY = load(test)
 crit = nn.CrossEntropyLoss()
@@ -78,7 +80,7 @@ elif a.grouping == "layer":
 elif a.grouping.startswith("random"):
     k = int(a.grouping[6:]); rng = np.random.default_rng(SEED * 1000 + 7 + k)
     groups = groups_of(dict(zip(nodes, rng.permutation([net_lab[n] for n in nodes]).tolist())))
-elif a.grouping == "single":
+elif a.grouping in ("single", "default"):
     groups = [nodes]
 else:
     raise SystemExit(f"unknown grouping {a.grouping}")
@@ -132,7 +134,9 @@ def objective(lr, mult):
 t0 = time.perf_counter()
 base_file = a.out / f"base_{a.opt}.json"
 ones = {n: 1.0 for n in nodes}
-if a.grouping == "single":
+if a.grouping == "default":  # 튜닝 없는 기본 설정 (Adam lr 0.001 = v2 학습과 동일)
+    lr, mult = (1e-3 if a.opt == "adam" else 0.1), ones
+elif a.grouping == "single":
     grid = [1e-3 * 2 ** k for k in range(-4, 4)] if a.opt == "adam" else [0.1 * 2 ** k for k in range(-5, 3)]
     scores = {lr: objective(lr, ones) for lr in grid}
     best = min(scores, key=scores.get)

@@ -11,5 +11,5 @@ one() {  # dir probe END
   echo "OK $1 $2 L=$3: $(grep -o '선정된 core:.*' $log | tail -1)"
 }
 export -f one
-for d in outputs/v3_avgnet/seed*; do for pr in avg01-25 avg26-50; do for L in 50 100 150 200; do echo "$d $pr $L"; done; done; done \
+for d in outputs/v3_avgnet/seed*; do for pr in ${SETS:-avg01-25 avg26-50}; do for L in ${LS:-50 100 150 200}; do echo "$d $pr $L"; done; done; done \
   | xargs -P ${P:-4} -L 1 bash -c 'one "$0" "$1" "$2"'

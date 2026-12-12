@@ -73,8 +73,10 @@ for first in range(1, a.max_step - wd + 2, wd):
         history = [{n: torch.stack([u[pr][n] for pr in probes]).double().mean(0) for n in u[probes[0]]} for u in ups]
         name = f"steps{first:04d}-{last:04d}_avg{lo:02d}-{hi:02d}"
         make_network(history, threshold=0.5, path=out / "networks" / f"{name}.graphml")
+prev = json.loads((out / "config.json").read_text()) if (out / "config.json").exists() else {}
+done_sets = sorted(set(prev.get("sets_all", [prev["sets"]] if "sets" in prev else [])) | {a.sets})
 (out / "config.json").write_text(json.dumps(dict(
-    version="v3_avgnet", seed=SEED, source_run=str(a.run), sets=a.sets, max_step=a.max_step, window=wd, threshold=0.5,
+    version="v3_avgnet", seed=SEED, source_run=str(a.run), sets=a.sets, sets_all=done_sets, max_step=a.max_step, window=wd, threshold=0.5,
     louvain_seed=42, gradient="probe 묶음 평균 (입력 가중치 행만, exp.py 저장분)", note="2026-12-12 사용자 결정: batch 평균 + 이른 구간"),
     ensure_ascii=False, indent=1))
 print(f"seed {SEED}: {len(range(1, a.max_step - wd + 2, wd))}창 × {len(sets)}묶음, {time.perf_counter()-t0:.0f}s", flush=True)
