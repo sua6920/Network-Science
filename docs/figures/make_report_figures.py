@@ -195,3 +195,38 @@ ax.set_ylabel("loss area / untuned Adam 0.001")
 ax.set_title("R6c. vs untuned Adam 0.001: tuned Adam is best\n(0.001 was not optimal; not a network/SGD gain)")
 save(fig, "R6_v3_tuning.png")
 
+
+# ---------------- R7 기준 분할의 가중 모듈러리티 Q (analysis/modularity_check.csv) ----------------
+mq = pd.read_csv(ROOT / "analysis/modularity_check.csv")
+mq["grp"] = np.select(
+    [(mq.version == "v2") & (mq.analysis == "probe1_analysis"),
+     (mq.version == "v2") & (mq.L == 1000),
+     (mq.version == "v2"),
+     (mq.version == "v3")],
+    ["v2 probe1\nL=1000\n(5 seeds)", "v2 probe2-5\nL=1000\n(4 seeds x 4)", "v2 probe1\nL=100/200/500\n(5 seeds x 3)",
+     "v3 avg A/B\nL=100/150/200\n(5 seeds x 2 sets x 3)"], "other")
+groups = ["v2 probe1\nL=1000\n(5 seeds)", "v2 probe2-5\nL=1000\n(4 seeds x 4)",
+          "v2 probe1\nL=100/200/500\n(5 seeds x 3)", "v3 avg A/B\nL=100/150/200\n(5 seeds x 2 sets x 3)"]
+fig, ax = plt.subplots(figsize=(7.2, 4.4))
+rng = np.random.default_rng(1)
+for i, gname in enumerate(groups):
+    sub = mq[mq.grp == gname]
+    x = i + rng.uniform(-0.12, 0.12, len(sub))
+    ax.scatter(x, sub.Q, color=C_NET if i else C_LAYER, s=22, zorder=3, label="reference partition Q" if i == 1 else None)
+    ax.scatter(x, sub.Q_rewired_max, color=C_GREY, marker="_", s=70, zorder=2,
+               label="null: max Louvain Q on 50 degree-preserving rewired graphs" if i == 1 else None)
+    ax.scatter(x, sub.Q_random_max, color=C_RAND, marker="_", s=50, zorder=2,
+               label="null: max Q of 200 size-matched random label shuffles" if i == 1 else None)
+    ax.hlines(np.median(sub.Q), i - 0.25, i + 0.25, color="k", lw=1)
+    if i == 0:
+        ys = []
+        for _, r in sub.sort_values("Q").iterrows():
+            y = max(r.Q, ys[-1] + 0.03) if ys else r.Q
+            ys.append(y)
+            ax.annotate(f"seed{r.seed} {r.Q:.3f}", (i + 0.17, y), fontsize=6.5, va="center")
+ax.axhline(0, color=C_GREY, lw=0.6)
+ax.set_xticks(range(len(groups)), groups, fontsize=7.5)
+ax.set_ylabel("weighted modularity Q")
+ax.set_title("R7. modularity of selected reference partitions (orange = source of 'Q 0.43-0.56')")
+ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=1)
+save(fig, "R7_modularity.png")

@@ -176,6 +176,15 @@ stat(s, 8.5, 2.95, 4.3, "0.0003", "평균 ARI 1위(0.1333)와 2위(0.1330)의 �
 card(s, 8.5, 4.5, 4.3, 1.55, "좋았던 점 · 의의", "같은 출발점·배치 순서를 공유하는 쌍대 비교가 가능해짐. v1과 core가 달라 seed 강건성 검증의 근거가 됨");
 takeaway(s, "→ a-2로: 재결합(returns)이 1장짜리 깜빡임도 세서 우연한 변동에 점수를 주는 것 아닌가?", 6.3);
 
+// a-1 supplement: modularity
+s = content("a-1 보충. 기준 분할의 모듈러리티 Q는 무작위 그래프보다 뚜렷하다",
+  "'Q 0.43–0.56'은 v2, probe 1, L=1000의 기준 분할 5개(seed 0, 1, 2, 3, 42)에서 나온 값입니다. git의 graphml로 다시 계산해 0.425–0.555로 확인했습니다. 무작위 라벨 비교는 Louvain이 Q를 최대화하므로 약한 null입니다. 그래서 차수를 유지한 재배선 그래프 50개에 같은 Louvain을 돌린 null도 썼고, 저장된 기준 분할 66개가 모두 그보다 높았습니다. 다만 Q는 한 장 안에서의 뚜렷함일 뿐, batch를 바꿔도 같은지나 학습률 공유에 쓸모 있는지는 말해 주지 않습니다.");
+img(s, "docs/figures/R7_modularity.png", 0.5, 1.25, 7.9, 4.75, "R7 모듈러리티");
+stat(s, 8.7, 1.3, 4.1, "0.43–0.56", "출처: v2 probe 1 · L=1000 · seed 0–3, 42 (0.425 / 0.475 / 0.470 / 0.509 / 0.555)", C.accent2, 36);
+stat(s, 8.7, 2.85, 4.1, "66 / 66", "기준 분할이 재배선 null 50개의 최대 Q보다 높음 (v2 36 + v3 30)", C.accent1, 36);
+card(s, 8.7, 4.4, 4.1, 1.6, "좋았던 점 · 의의", "RQ1 근거 추가: 그래디언트 공동변동 그래프 자체에 커뮤니티 구조가 있음 (Q − 재배선 평균 중앙값 +0.19–0.31)");
+takeaway(s, "한계: Q는 '그 한 장'의 뚜렷함만 말함. 강건성(c, d)과 효용(b, d)은 따로 검증해야 함 · 코드 analysis/modularity_check.py", 6.15);
+
 // a-2
 s = content("a-2. A-1: 재결합은 '자주'가 아니라 '길게'일 때 의미 있다",
   "null은 스냅샷마다 커뮤니티 라벨을 섞은 것 200회입니다. returns는 유의 쌍 35개로 우연 기대치 39개와 같고, N₃는 228개입니다. 사용자 가설(길이로 판정하면 너무 많이 탈락)은 데이터로 기각했습니다. core는 그대로 유지됐습니다.");
@@ -295,7 +304,7 @@ s.addText("구조는 있었다. 그러나 학습률 공유 단위로서의 이�
 s = content("연구 질문별 답",
   "결론은 이 설정(MNIST, 소형 MLP, 학습 5 epoch) 범위에 한정됩니다. 모든 결론의 그림, 코드, 값 파일은 보고서 §5.4 대응표에 있습니다.");
 const ans = [
-  ["RQ1 구조", "예", "N₃ 유의 228쌍 (우연 39) · 다음 구간 그룹 내 h 상관 0.218 vs 무작위 0.10", C.accent5],
+  ["RQ1 구조", "예", "N₃ 유의 228쌍 (우연 39) · 다음 구간 h 상관 0.218 vs 0.10 · Q 66개 모두 재배선 null 초과", C.accent5],
   ["RQ2 강건성", "부분적", "단일 batch: 아니오 (코사인 0.05, ARI 0.03–0.19) · 평균: 네트워크는 2–3배↑, 기준 한 장 선정은 불안정", C.accent2],
   ["RQ3 효용", "아니오", "R2 백분위 0.48–0.55 · 수렴속도 0.24–0.64 · 튜닝 0.56 / 0.48", C.accent4],
   ["주 질문", "증거 없음", "Adam·무작위보다 빠르거나 낮다는 증거 없음. 층별만 SGD 약 1.5% 이득", C.accent4],
@@ -345,7 +354,7 @@ props.forEach(([k, b, st], i) => {
 });
 
 s = content("근거 지도: 결론마다 그림·코드·값",
-  "모든 그림, 코드, 값 파일은 저장소 sua6920/network-science, 브랜치 claude/project-thread-i0nl3h와 PR 2에 있습니다. R1–R6은 기존 CSV와 로그만 읽어 그린 요약 그림입니다. v1 그림과 모듈러리티 값은 git에 없어서 결론에 쓰지 않았습니다.");
+  "모든 그림, 코드, 값 파일은 저장소 sua6920/network-science, 브랜치 claude/project-thread-i0nl3h와 PR 2에 있습니다. R1–R7은 기존 CSV·로그·그래프만 읽어 그린 요약 그림입니다. v1 그림은 git에 없어서 결론에 쓰지 않았습니다.");
 const rows = [
   ["결론", "그림", "코드", "값"],
   ["C1–C2 지속 구조, core 유지", "fig1–3, fig5, 기준 네트워크", "run_metric_check.py, select_core.py", "run_metric_check_v2seed42.log"],
@@ -355,10 +364,11 @@ const rows = [
   ["C7 수렴속도도 우연", "R4", "convergence_speed.py", "logs_convergence_speed.txt"],
   ["C8–C9 batch 잡음, 평균 효과", "R5, v3 core 그림", "batch_robustness.py, v3_set_agreement.py", "batch_robustness.log, v3_set_agreement.log"],
   ["C10 튜닝 network ≈ random", "R6", "tune.py, summarize_v3_tune.py", "v3_tune_summary.csv, v3_tune_by_arm.csv"],
+  ["C11 기준 분할 Q (0.43–0.56 출처)", "R7", "modularity_check.py", "modularity_check.csv, .log"],
 ];
 s.addTable(rows.map((r, i) => r.map(c => ({ text: c, options: { bold: i === 0, color: i === 0 ? HEX.lt1 : HEX.dk1, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? HEX.lt2 : HEX.lt1) } } }))),
-  { x: 0.5, y: 1.35, w: 12.3, colW: [3.2, 2.5, 3.6, 3.0], fontSize: 11.5, fontFace: "Malgun Gothic", border: { type: "solid", pt: 0.5, color: "D5DCE3" }, rowH: 0.52, valign: "middle" });
-txt(s, "R1–R6 생성: docs/figures/make_report_figures.py · 보고서: docs/research_report.md (PR 2)", { x: 0.5, y: 6.1, w: 12.3, h: 0.4, fontSize: 12, color: C.accent3 });
+  { x: 0.5, y: 1.35, w: 12.3, colW: [3.2, 2.5, 3.6, 3.0], fontSize: 11.5, fontFace: "Malgun Gothic", border: { type: "solid", pt: 0.5, color: "D5DCE3" }, rowH: 0.48, valign: "middle" });
+txt(s, "R1–R7 생성: docs/figures/make_report_figures.py · 보고서: docs/research_report.md (PR 2)", { x: 0.5, y: 6.25, w: 12.3, h: 0.4, fontSize: 12, color: C.accent3 });
 
 (async () => {
   await pres.writeFile({ fileName: "/tmp/deck/research_deck.pptx" });
