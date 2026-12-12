@@ -4,8 +4,9 @@
 
 > **이 문서를 읽는 법**
 > - 모든 결론에는 근거 세 가지를 붙였습니다. **[그림]** 저장소의 그림 파일, **[코드]** 그 값을 만든 스크립트, **[값]** 로그나 CSV입니다.
-> - 그림 R1–R6(`docs/figures/R*.png`)은 실험을 새로 돌리지 않고, 저장소에 이미 있는 CSV와 로그 값만 읽어서 그린 요약 그림입니다. 생성 코드는 `docs/figures/make_report_figures.py`입니다. 그 밖의 그림은 실험 파이프라인이 만든 원본입니다.
+> - 그림 R1–R8(`docs/figures/R*.png`)은 실험을 새로 돌리지 않고, 저장소에 이미 있는 CSV와 로그 값만 읽어서 그린 요약 그림입니다. R7의 값은 git에 있는 기준 그래프(graphml)와 분할(selection.json)로 `analysis/modularity_check.py`가 계산했습니다. 생성 코드는 `docs/figures/make_report_figures.py`입니다. 그 밖의 그림은 실험 파이프라인이 만든 원본입니다.
 > - git에 근거가 없는 항목은 결론에 쓰지 않았습니다. 그런 항목은 부록 D에 따로 모았습니다.
+> - 그림마다 무엇을 그렸고 어디를 보면 되는지는 부록 E(그림 해설)에 정리했습니다.
 > - 비중: §3 방법론, §4 결과와 단계 전환 로직, §5 결론에 가장 많은 분량을 두었습니다.
 
 ---
@@ -34,6 +35,8 @@
 | 엣지 | score **> 0.5**이면 연결하고, 가중치는 score입니다. 원 md에는 "0.5 이상"이라고 적혀 있습니다(미결, §6) |
 | **커뮤니티 / 분할** | 가중 Louvain(seed 42)으로 40개 뉴런을 나눈 결과입니다. 엣지가 없으면 노드마다 단독 커뮤니티가 됩니다 |
 | ARI | Adjusted Rand Index입니다. 두 분할이 얼마나 일치하는지를 나타내며, 1은 완전 일치, 0은 우연 수준입니다 |
+| 모듈러리티 Q | 가중 그래프에서 한 분할의 커뮤니티 안쪽 엣지 가중치가, 같은 차수(가중치 합)를 가진 무작위 연결에서 기대되는 양보다 얼마나 많은지를 나타냅니다. Q = Σ_c [ W_in(c)/W − (D(c)/2W)² ] (W: 전체 가중치 합, W_in(c): 커뮤니티 c 안쪽 가중치 합, D(c): c 노드들의 가중 차수 합). 0이면 무작위 수준이고 클수록 커뮤니티가 뚜렷합니다. `networkx.community.modularity(weight="weight", resolution=1)`로 계산합니다 |
+| 재배선 null | 같은 그래프의 차수를 유지한 채 엣지를 무작위로 맞바꾸고(double edge swap) 가중치를 새 엣지에 섞어 배정한 그래프 50개입니다. 각각에 같은 Louvain(seed 42)을 돌린 Q와 비교해서, 그래프 자체에 무작위 그래프보다 강한 커뮤니티 구조가 있는지 봅니다 |
 | J (교체율) | (잃은 동료 + 얻은 동료) / 합집합입니다. 높을수록 불안정합니다. 유사도가 아닙니다 |
 | stable span | 인접 스냅샷 사이에서 J < 0.79로 이어지는 커뮤니티 구간입니다(`new_exp.py`). `core_events` SVG의 가로 막대 하나가 stable span 하나입니다 |
 | run / gap | 뉴런 집합이 연속 스냅샷에서 한 커뮤니티에 함께 있는 구간을 run, 떨어져 있는 구간을 gap이라고 합니다. 길이는 스냅샷 수(×5 step)입니다 |
@@ -114,7 +117,8 @@
 | **b-1** 원인 분석 | q̄와 5개 후보 특징의 커뮤니티 간 재현성 | 수준 특징은 커뮤니티마다 다르지 않음 | 고정 배수 규칙의 근거 부재 |
 | **b-2** 수렴속도 | 목표 정확도 도달 step으로 재분석 | 역시 우연 수준 | 분기 시점과 측정 방식 의심 |
 | **c** batch 진단 | 측정 batch를 바꿔 그래디언트와 분할 비교 | 코사인 약 0.05, 분할 ARI 0.03–0.19 | 단일 30장 측정은 잡음 지배 |
-| **d** v3 | 750장 평균 + 이른 구간 네트워크, 학습률 튜닝(SGD/Adam) | 네트워크 일치도 2–3배 개선, 그러나 network ≈ random, layer만 SGD 1.5% | 제안: 층 + 네트워크 세분 |
+| **d** v3 | 750장 평균 + 이른 구간 네트워크, 학습률 튜닝(SGD/Adam) | 네트워크 일치도 2–3배 개선, 그러나 network ≈ random, layer만 SGD 1.5% | 네트워크가 층 이상의 정보를 주는지 확인 |
+| **e** 층 + 네트워크 세분 | 각 층 안을 커뮤니티로 세분 vs 층 안 무작위 세분 (SGD) | 백분위 0.51(우연), 층 3그룹보다 나아지지 않음 | 결론: 학습률에 쓸모 있는 구조는 층뿐 |
 
 ---
 
@@ -170,6 +174,9 @@
 - **튜닝**: `experiments/tune.py`, `run_v3_tune.sh`. 옵티마이저는 SGD와 Adam이고(사용자 제안: Adam은 이미 적응형이라 차이가 가려질 수 있음), 그룹 방식은 network, layer, single, random×10, default입니다. 튜닝 채점은 반대 묶음으로, 최종 평가는 평가 세트에서 배치 순서 3개 평균으로 합니다. 요약은 `experiments/summarize_v3_tune.py`가 합니다.
 - 규모: seed 5 × L 3 × 묶음 2 × 옵티마이저 2 = 60조합, 실행 780회 + default 30회, 실패 0건입니다.
 
+### e. 층 + 네트워크 세분 (제안 P1, 사용자 승인 후 실행)
+- `experiments/tune.py`의 그룹 방식 `layernet`(층 × 커뮤니티 교차)과 `layerrandNN`(층 안에서 커뮤니티 라벨만 섞은 무작위 세분, 그룹 수·크기 동일)을 d와 같은 튜닝 규칙·예산으로 비교했습니다. SGD만, 30조합, 330회입니다. 실행은 `run_v3_layernet.sh`, 요약은 `summarize_v3_layernet.py`입니다.
+
 ---
 
 ## 4. 방법론별 결과, 좋았던 점, 다음 단계로 넘어간 로직
@@ -182,10 +189,20 @@
 
 ### 4.a-1 v2 결과
 - **결과**: 같은 seed로 두 번 실행하면 가중치, Adam, 그래디언트가 **비트 단위로 일치**했습니다. 데이터 분할만 같고 초기화가 다르니, core는 **{n7,n12,n17}**, 기준 네트워크는 **steps0721-0725_update1**로 v1과 달랐습니다. 기준 분할은 5개 커뮤니티(14/13/11개, 단독 n3·n30)입니다. 평균 ARI 1위는 0.1333, 2위는 0.1330으로 차이가 0.0003뿐이었습니다. 인접 스냅샷 ARI는 대체로 0–0.5 사이에서 크게 흔들립니다.
-- **근거**: [그림] `outputs/run_v2_seed42_20261211_155144_914058/figures/steps0721-0725_update1_core.png`(기준 네트워크, core 굵은 테두리), `.../ari/update1_ari.png`(인접 스냅샷 ARI), `.../probe1_analysis/core_events_1-1000.svg`(core 막대와 합류·이탈). [코드] `step_probe/exp.py`, `new_exp.py`, `image2.py`, `select_core_action.py`. [값] `.../probe1_analysis/selection.json`, `core_scores.csv`, `outputs/runs_log.csv`, `docs/v2_review_and_design.md` §1.
+- **근거**: [그림] `docs/figures/N1_v2_seed42_steps0721-0725_fa2.png`(기준 네트워크를 ForceAtlas2로 다시 그림. 원래 그림은 `outputs/run_v2_seed42_20261211_155144_914058/figures/steps0721-0725_update1_core.png`), `.../ari/update1_ari.png`(인접 스냅샷 ARI), `.../probe1_analysis/core_events_1-1000.svg`(core 막대와 합류·이탈). [코드] `step_probe/exp.py`, `new_exp.py`, `image2.py`, `select_core_action.py`. [값] `.../probe1_analysis/selection.json`, `core_scores.csv`, `outputs/runs_log.csv`, `docs/v2_review_and_design.md` §1.
 
-![v2 기준 네트워크](../outputs/run_v2_seed42_20261211_155144_914058/figures/steps0721-0725_update1_core.png)
+![v2 기준 네트워크 (ForceAtlas2)](figures/N1_v2_seed42_steps0721-0725_fa2.png)
 ![v2 인접 스냅샷 ARI](../outputs/run_v2_seed42_20261211_155144_914058/ari/update1_ari.png)
+
+- **보충: 기준 분할의 모듈러리티 Q** (2026-12-12 추가 계산)
+  - 그동안 "모듈러리티 0.43–0.56"이라고 말해 온 값의 출처는 **v2, probe 1(update1), 관측 L = 1000의 기준 분할 5개(seed 0, 1, 2, 3, 42)**입니다. git에 있는 그래프로 다시 계산하니 seed 0 0.425, seed 1 0.475, seed 2 0.470, seed 3 0.509, seed 42 0.555로 일치했습니다. v1 기준 네트워크(641–645)의 값이 아닙니다.
+  - 같은 계산을 저장된 기준 분할 66개 전부에 적용했습니다. v2 L = 1000(probe 1–5, n = 21)은 Q 0.30–0.64(중앙값 0.47), v2 절제 L = 100/200/500(n = 15)은 0.18–0.59, v3 평균 네트워크(n = 30)는 0.10–0.58(중앙값 0.44)입니다.
+  - 크기를 맞춘 무작위 라벨 분할의 Q는 평균 약 −0.02, 최대 0.14였습니다. 이 비교는 약한 null입니다. Louvain은 Q를 최대화하므로 어떤 그래프에서든 무작위 라벨보다는 높게 나옵니다.
+  - 더 엄격한 비교로 **재배선 null**(차수 유지)을 썼습니다. 66개 그래프 **모두** 실제 Q가 재배선 그래프 50개의 최대 Q보다 높았습니다. 실제 Q − 재배선 평균의 중앙값은 v2 L = 1000에서 +0.31, v3에서 +0.19–+0.27이었습니다. 즉 그래디언트 공동변동 그래프 자체에 무작위 그래프보다 뚜렷한 커뮤니티 구조가 있습니다.
+  - 한계: Q는 분할이 그 **한 장의 그래프**에서 얼마나 뚜렷한지만 말해 줍니다. 그 분할이 batch나 시점을 바꿔도 같은지(§4.c, §4.d), 학습률 공유에 쓸모 있는지(§4.b, §4.d)는 말해 주지 않습니다. 또 기준 한 장은 사후 선정이라 Q가 높은 쪽으로 조금 치우쳐 있을 수 있습니다.
+  - [그림] `docs/figures/R7_modularity.png`. [코드] `analysis/modularity_check.py`(그림: `docs/figures/make_report_figures.py`). [값] `analysis/modularity_check.csv`, `analysis/modularity_check.log`.
+
+![R7](figures/R7_modularity.png)
 
 - **좋았던 점·의의**: 이후 모든 비교의 **재현 가능한 기준선**이 생겼습니다. 저장된 θ(t)와 Adam 상태 덕분에 모든 조건이 같은 출발점과 같은 배치 순서를 공유하는 쌍대 비교가 가능해졌습니다. v1과 v2의 core가 다르다는 사실 자체가 "seed 강건성을 검증해야 한다"는 근거가 되었습니다.
 - **→ a-2로 넘어간 로직**: 1위와 2위 차이가 0.0003으로 선택이 불안정했습니다. 또 core 점수의 "재결합(returns)"이 1장짜리 깜빡임도 세기 때문에, 우연한 변동에 점수를 주는 것은 아닌지 의심됐습니다. 사용자 요청은 "재결합이 잦음과 지속성을 둘 다 확보"하는 것이었습니다.
@@ -277,18 +294,30 @@
   - **층별 3그룹만 SGD에서 일관되게 0.985**(약 1.5% 개선)였습니다. Adam에서는 1.004였습니다.
   - Adam 기본값(0.001, 튜닝 없음) 대비로는 튜닝한 모든 조건의 손실면적이 3–11% 낮았습니다(SGD 조건 약 3–5%, Adam 조건 약 11%). 그러나 **같은 방식으로 튜닝한 Adam(대부분 lr 0.004)이 튜닝한 SGD보다 약 9% 좋았습니다.** 따라서 이 결과는 "SGD+네트워크가 적응형보다 낫다"가 아니라 **"이 분기 구간에서 Adam 0.001이 최적 학습률이 아니었다"** 는 뜻으로만 해석합니다. SGD 안에서도 network 0.966, single 0.964, random 0.964로 같았습니다.
   - 최종 test 정확도는 모든 조건이 0.902–0.905였습니다.
-- **근거**: [그림] `docs/figures/R5_batch_dependence_v3_agreement.png` (b, c), `docs/figures/R6_v3_tuning.png`, 묶음별 기준 네트워크 예시 `outputs/v3_avgnet/seed42/avg01-25_L0200_analysis/steps0171-0175_avg01-25_core.png`와 `outputs/v3_avgnet/seed42/avg26-50_L0200_analysis/steps0056-0060_avg26-50_core.png`. [코드] `experiments/v3_avg_network.py`, `run_v3_select.sh`, `analysis/v3_set_agreement.py`, `analysis/v3_consensus_check.py`, `experiments/tune.py`, `run_v3_tune.sh`, `summarize_v3_tune.py`. [값] `analysis/v3_set_agreement.log`, `v3_consensus_check.log`, `experiments/results/v3_select.log`, `v3_tune_summary.csv`, `v3_tune_by_arm.csv`, `v3_tune_summary_stdout.txt`, `docs/results_v3_tuning.md`.
+- **근거**: [그림] `docs/figures/R5_batch_dependence_v3_agreement.png` (b, c), `docs/figures/R6_v3_tuning.png`, 묶음별 기준 네트워크 예시 `docs/figures/N2_v3_setA_steps0171-0175_fa2.png`와 `N3_v3_setB_steps0056-0060_fa2.png`(ForceAtlas2로 다시 그림. 원래 그림은 `outputs/v3_avgnet/seed42/avg*_L0200_analysis/*_core.png`). [코드] `experiments/v3_avg_network.py`, `run_v3_select.sh`, `analysis/v3_set_agreement.py`, `analysis/v3_consensus_check.py`, `experiments/tune.py`, `run_v3_tune.sh`, `summarize_v3_tune.py`. [값] `analysis/v3_set_agreement.log`, `v3_consensus_check.log`, `experiments/results/v3_select.log`, `v3_tune_summary.csv`, `v3_tune_by_arm.csv`, `v3_tune_summary_stdout.txt`, `docs/results_v3_tuning.md`.
 
 ![R5](figures/R5_batch_dependence_v3_agreement.png)
-![v3 A 묶음 기준 네트워크 (seed42, L=200)](../outputs/v3_avgnet/seed42/avg01-25_L0200_analysis/steps0171-0175_avg01-25_core.png)
-![v3 B 묶음 기준 네트워크 (seed42, L=200)](../outputs/v3_avgnet/seed42/avg26-50_L0200_analysis/steps0056-0060_avg26-50_core.png)
+![v3 A 묶음 기준 네트워크 (seed42, L=200, ForceAtlas2)](figures/N2_v3_setA_steps0171-0175_fa2.png)
+![v3 B 묶음 기준 네트워크 (seed42, L=200, ForceAtlas2)](figures/N3_v3_setB_steps0056-0060_fa2.png)
 ![R6](figures/R6_v3_tuning.png)
 
 - **좋았던 점·의의**
   - **평균 그래디언트로 측정 잡음을 줄이면 네트워크가 batch에 대해 2–3배 안정해진다**는 것을 정량으로 보였습니다. 이는 그래디언트 네트워크 연구 전반에 쓸 수 있는 측정 지침입니다.
   - 튜닝 실험에서 **"다이얼 수가 늘어난 효과"를 무작위 분할로 정확히 통제**했습니다. 튜닝한 SGD가 Adam 기본값보다 손실이 낮게 나왔지만, 같은 방식으로 튜닝한 Adam이 그보다 약 9% 더 좋았고 single·random도 똑같이 기본값을 이겼습니다. 대조군 덕분에 이 차이를 네트워크나 SGD의 성과로 **잘못 귀인하지 않았습니다.** 이 결과는 성과가 아니라 "Adam 0.001이 이 구간에서 최적이 아니었다"는 사실로 기록합니다.
   - **층별 분할의 SGD 이득**은 "그래디언트 **크기 수준** 차이가 학습률 분리에 쓸모 있다"는 실제 신호입니다. 현재 엣지 점수가 크기 수준을 보지 않는다는 점과 연결되어 다음 제안의 근거가 됩니다.
-- **→ 다음 단계(제안)로 넘어간 로직**: 지금까지 쓸모가 확인된 유일한 구조는 층이었습니다. 그래서 다음 질문은 "**네트워크가 층 구분 이상의 정보를 주는가**"입니다(§6 P1). 사용자는 두 묶음이 다른 네트워크를 고른 것을 보고 "네트워크 고르는 기준도 학습률 기준처럼 규칙을 찾을 수 없다"고 해석했습니다. 대신 "각각 따로 해도 다 잘 나온다면 강건하다"는 기준으로 실험하기로 했고, 2묶음에서 이득이 없어 합의대로 5묶음 실험은 생략했습니다.
+- **→ e로 넘어간 로직**: 지금까지 쓸모가 확인된 유일한 구조는 층이었습니다. 그래서 다음 질문은 "**네트워크가 층 구분 이상의 정보를 주는가**"였습니다(§6 P1, 사용자 승인 후 실행). 사용자는 두 묶음이 다른 네트워크를 고른 것을 보고 "네트워크 고르는 기준도 학습률 기준처럼 규칙을 찾을 수 없다"고 해석했습니다. 대신 "각각 따로 해도 다 잘 나온다면 강건하다"는 기준으로 실험하기로 했고, 2묶음에서 이득이 없어 합의대로 5묶음 실험은 생략했습니다.
+
+### 4.e 층 + 네트워크 세분 결과 (P1, SGD, 2026-12-13)
+- **방법**: `experiments/tune.py`에 그룹 방식 두 개를 더했습니다. **layernet**은 층 3개 × v3 기준 네트워크 커뮤니티의 교차로 그룹을 만듭니다(그룹 9–21개). **layerrand×10**은 각 층 안에서 커뮤니티 라벨만 섞어서 그룹 수와 크기를 layernet과 똑같이 맞춘 무작위 세분입니다. 튜닝 규칙(단일 lr 격자 → 그룹 배수 ×¼–×4 좌표 탐색, 반대 묶음 채점, 평가 세트 최종)과 예산은 d와 같습니다. SGD만, seed 5 × L 3 × 묶음 2 = 30조합, 330회, 실패 0건입니다.
+- **결과**
+  - 층×네트워크의 층×무작위 대비 **백분위 0.51**(우연 0.5, 표준오차 약 0.05). 묶음별 0.43–0.59, L별 0.39–0.60, seed별 0.38–0.73으로 일관된 방향이 없었습니다.
+  - 단일 lr 튜닝 대비 손실면적비: **층 3그룹 0.985, 층×네트워크 0.986, 층×무작위 중앙 0.983**. 세분해도 층 3그룹보다 나아지지 않았습니다(층×네트워크가 층 3그룹보다 좋은 경우 18/30).
+- **근거**: [그림] `docs/figures/R8_layer_network_subdivision.png`. [코드] `experiments/tune.py`(layernet, layerrandNN), `run_v3_layernet.sh`, `summarize_v3_layernet.py`. [값] `experiments/results/v3_layernet_summary.csv`, `v3_layernet_summary_stdout.txt`, `v3_layernet_run.log`, `docs/results_v3_tuning.md` 마지막 절.
+
+![R8](figures/R8_layer_network_subdivision.png)
+
+- **좋았던 점·의의**: 제안 P1을 같은 예산, 같은 그룹 크기의 무작위 세분과 맞붙여 **한 번에 판정**했습니다. 결과가 부정적이라도 질문이 깔끔하게 닫혔습니다. "학습률 관점에서 쓸모 있는 구조는 층(그래디언트 크기 수준) 구분뿐이고, 평균 그래디언트 네트워크는 그 위에 추가 정보를 주지 않는다"는 결론입니다. 이 실험에서도 튜닝 SGD가 Adam 기본값보다 낮은 손실을 보였더라도 성과로 보지 않습니다(§4.d와 같은 이유).
+- **→ 결론으로 넘어간 로직**: 커뮤니티 단위 학습률은 규칙 배정(b), 튜닝(d), 층 안 세분(e) 세 방식 모두에서 무작위와 구별되지 않았습니다. 그래서 이 설정에서는 RQ3에 "아니오"로 답하고, 남은 방향은 엣지 정의 자체에 크기 수준을 넣는 것(P2)이나 다른 과제(P6)입니다.
 
 ---
 
@@ -297,10 +326,10 @@
 ### 5.1 연구 질문별 답
 | 질문 | 답 | 근거 |
 |---|---|---|
-| **RQ1** 구조는 우연 이상인가 | **예** (단일 batch, seed 42 기준). 지속적 공동소속(N₃ 유의 228쌍 vs 우연 39)이 있고, 그룹 내 다음 구간 h 상관이 무작위의 약 2배(0.218 vs 0.10)입니다 | fig1–fig4 · `run_metric_check.py`, `hypergrad_edge_compare.py` |
+| **RQ1** 구조는 우연 이상인가 | **예** (단일 batch, seed 42 기준). 지속적 공동소속(N₃ 유의 228쌍 vs 우연 39)이 있고, 그룹 내 다음 구간 h 상관이 무작위의 약 2배(0.218 vs 0.10)입니다. 기준 분할의 모듈러리티 Q는 v2 0.30–0.64, v3 0.10–0.58이고, 66개 모두 차수 유지 재배선 null보다 높습니다 | fig1–fig4, R7 · `run_metric_check.py`, `hypergrad_edge_compare.py`, `modularity_check.py` |
 | **RQ2** batch·seed에 강건한가 | **단일 batch 측정에서는 아니오.** batch 간 코사인 약 0.05, 기준 분할 ARI 0.03–0.19입니다. **평균 측정에서는 네트워크는 부분적으로 예**(같은 창 ARI 0.17–0.45)이지만, **기준 한 장 선정은 아니오**(대부분 −0.02–0.25)입니다. seed마다 core가 다릅니다 | R5 · `batch_robustness.py`, `v3_set_agreement.py` |
-| **RQ3** 커뮤니티 단위 lr이 무작위보다 나은가 | **이 설정(MNIST, 소형 MLP)에서는 아니오.** 고정 규칙 R2: 백분위 0.48–0.55. 튜닝: Adam 0.56, SGD 0.48. 수렴속도: 0.24–0.64 | R2, R4, R6 · `compare.py`, `convergence_speed.py`, `tune.py` |
-| **주 질문** | 커뮤니티로 lr을 공유해도 **Adam·무작위 그룹보다 빠르거나 낮은 손실이라는 증거는 없습니다.** 튜닝한 SGD가 Adam 기본값(0.001)보다 손실이 낮았던 것은 성과가 아닙니다. 같은 방식으로 튜닝한 Adam(0.004)이 튜닝한 SGD보다 약 9% 좋았으므로, "이 구간에서 Adam 0.001이 최적이 아니었다"는 뜻일 뿐입니다. 층별 분할만 SGD에서 약 1.5% 이득이 있었습니다 | R6 |
+| **RQ3** 커뮤니티 단위 lr이 무작위보다 나은가 | **이 설정(MNIST, 소형 MLP)에서는 아니오.** 고정 규칙 R2: 백분위 0.48–0.55. 튜닝: Adam 0.56, SGD 0.48. 수렴속도: 0.24–0.64. 층 안 세분(층×네트워크 vs 층×무작위): 0.51 | R2, R4, R6, R8 · `compare.py`, `convergence_speed.py`, `tune.py` |
+| **주 질문** | 커뮤니티로 lr을 공유해도 **Adam·무작위 그룹보다 빠르거나 낮은 손실이라는 증거는 없습니다.** 튜닝한 SGD가 Adam 기본값(0.001)보다 손실이 낮았던 것은 성과가 아닙니다. 같은 방식으로 튜닝한 Adam(0.004)이 튜닝한 SGD보다 약 9% 좋았으므로, "이 구간에서 Adam 0.001이 최적이 아니었다"는 뜻일 뿐입니다. 층별 분할만 SGD에서 약 1.5% 이득이 있었고, 각 층을 커뮤니티로 더 나눠도 이득이 늘지 않았습니다 | R6, R8 |
 
 ### 5.2 실패 원인에 대한 종합 판단
 1. **측정 잡음**: 단일 30장 probe의 그래디언트는 학습 중반 이후 batch 잡음이 대부분입니다(c). v2 네트워크와 core는 측정 batch에 좌우됐습니다.
@@ -313,23 +342,25 @@
 - "구조가 있다(RQ1)"는 null 검정 두 종류로 뒷받침됩니다.
 - 무작위 분할·seed·batch·데이터 역할 분리를 갖춘 **평가 틀**이 거짓 양성(seed 42의 95%)과 잘못된 귀인(튜닝 효과)을 실제로 걸러냈습니다.
 - 측정 지침이 생겼습니다. 단일 batch 대신 평균 그래디언트를 쓰면 일치도가 2–3배가 됩니다.
-- 다음 단서가 생겼습니다. 층(크기 수준)이 유효한 분리 기준입니다.
+- 다음 단서가 생겼습니다. 층(크기 수준)이 유효한 분리 기준이고, 네트워크는 층 위에 정보를 더하지 않습니다(e).
 
 ### 5.4 결론–근거 대응표
 | # | 결론 | 그림 | 코드 | 값 |
 |---|---|---|---|---|
 | C1 | 공동소속 run은 null보다 길고 N₃가 유의, returns는 우연 | fig1, fig2, fig3 | `analysis/run_metric_check.py`, `make_evidence_figures.py` | `run_metric_check_v2seed42.log` |
-| C2 | A-1 후에도 v2 core {n7,n12,n17} 유지 | fig5, `steps0721-0725_update1_core.png` | `step_probe/select_core.py`, `select_core_action.py` | `analysis/results/core_scores_A1.csv`, `selection.json` |
+| C2 | A-1 후에도 v2 core {n7,n12,n17} 유지 | fig5, N1 | `step_probe/select_core.py`, `select_core_action.py` | `analysis/results/core_scores_A1.csv`, `selection.json` |
 | C3 | 현재 엣지 점수 그룹의 다음 창 h 상관 0.218 > 무작위 0.10, 편향 효과 1.6% | fig4 | `analysis/hypergrad_edge_compare.py` | `hypergrad_edge_compare_*.log` |
 | C4 | v2 core+R2 이득은 재현 안 됨(백분위 ≈ 0.5, ±1–2%) | R2 | `experiments/compare.py`, `summarize.py` | `experiments/results/summary.csv` |
 | C5 | 분기 시점 정확도 0.890(천장) | R1 | (가중치 평가, 값만 저장) | `analysis/results/v2seed42_accuracy_by_step.csv` |
 | C6 | q̄와 후보 특징 5개는 커뮤니티 간 재현 안 됨 | R3 | `analysis/q_reliability.py`, `community_feature_reliability.py` | `q_reliability_v2.log`, `community_feature_reliability_K25/K100.log` |
 | C7 | 수렴속도 기준으로도 core ≈ 무작위 | R4 | `analysis/convergence_speed.py` | `logs_convergence_speed.txt`, `results/convergence_speed*.csv` |
 | C8 | 단일 batch 그래디언트·분할은 batch 잡음 지배 | R5(a, c) | `analysis/batch_robustness.py` | `batch_robustness.log` |
-| C9 | 평균 그래디언트로 같은 창 일치도 2–3배, 기준 한 장 선정은 불안정 | R5(b, c), v3 묶음별 core 그림 2장 | `experiments/v3_avg_network.py`, `analysis/v3_set_agreement.py`, `v3_consensus_check.py` | `v3_set_agreement.log`, `v3_consensus_check.log`, `v3_select.log` |
+| C9 | 평균 그래디언트로 같은 창 일치도 2–3배, 기준 한 장 선정은 불안정 | R5(b, c), N2, N3 | `experiments/v3_avg_network.py`, `analysis/v3_set_agreement.py`, `v3_consensus_check.py` | `v3_set_agreement.log`, `v3_consensus_check.log`, `v3_select.log` |
 | C10 | 튜닝 network ≈ random, 그룹 튜닝 과적합, layer만 SGD 1.5%. Adam 0.001 대비 낮은 손실은 "0.001이 최적이 아님"을 뜻할 뿐(튜닝 Adam이 튜닝 SGD보다 약 9% 좋음) | R6 | `experiments/tune.py`, `summarize_v3_tune.py` | `v3_tune_summary.csv`, `v3_tune_by_arm.csv`, `v3_tune_summary_stdout.txt` |
+| C11 | 기준 분할 Q: '0.43–0.56'은 v2 probe 1, L = 1000, seed 0–3·42의 값. 저장된 기준 분할 66개 모두 재배선 null보다 Q가 높음 | R7 | `analysis/modularity_check.py` | `analysis/modularity_check.csv`, `.log` |
+| C12 | 층 안을 커뮤니티로 세분해도 층 안 무작위 세분과 같음(백분위 0.51), 층 3그룹보다 나아지지 않음 | R8 | `experiments/tune.py`(layernet, layerrandNN), `summarize_v3_layernet.py` | `v3_layernet_summary.csv`, `v3_layernet_summary_stdout.txt` |
 
-R1–R6의 생성 코드는 모두 `docs/figures/make_report_figures.py`입니다(위 [값] 파일만 읽음).
+R1–R8의 생성 코드는 모두 `docs/figures/make_report_figures.py`입니다(위 [값] 파일만 읽음). 네트워크 그림 N1–N3은 `docs/figures/make_network_fa2.py`가 그립니다. LFS 아카이브의 원래 그래디언트(`data_archive/v2_seed42/v2_seed42_gradients.tar.gz`)에서 당시 로직(5 step 창, s·Δs·q 상관 평균, 점수 > 0.5, 저장된 Louvain 분할)으로 엣지를 다시 계산하고, 저장된 graphml과 엣지 집합과 점수가 일치(최대 차이 2.2e-16)하는지 확인한 뒤 ForceAtlas2로 배치합니다.
 
 ---
 
@@ -337,14 +368,14 @@ R1–R6의 생성 코드는 모두 `docs/figures/make_report_figures.py`입니�
 
 | # | 제안 | 기대 / 확인하려는 것 | 위험·비용 | 상태 |
 |---|---|---|---|---|
-| **P1** | **층 + 네트워크 세분**: 각 층 안을 v3 네트워크 커뮤니티로 나눠 튜닝하고, **층 + 같은 크기 무작위 세분**과 비교 | 네트워크가 층 이상의 정보를 주는지 직접 판정. 현재 코드와 정의를 그대로 써서 약 1시간 | 그룹 수가 늘어 튜닝 과적합이 커질 수 있음 → 무작위 세분 대조가 필수 | 추천안. 병렬 스레드에서 진행 중이며, 결과는 이 보고서에 미포함 |
+| **P1** | **층 + 네트워크 세분**: 각 층 안을 v3 네트워크 커뮤니티로 나눠 튜닝하고, **층 + 같은 크기 무작위 세분**과 비교 | 네트워크가 층 이상의 정보를 주는지 직접 판정. 현재 코드와 정의를 그대로 써서 약 1시간 | 그룹 수가 늘어 튜닝 과적합이 커질 수 있음 → 무작위 세분 대조가 필수 | **완료** (2026-12-13, §4.e): 백분위 0.51, 층 위 추가 정보 없음 |
 | P2 | 엣지 점수에 **크기 수준** 포함(평균 log‖g‖가 비슷할수록 가중) | 층 효과의 원천을 그래프 안으로 가져옴 | 커뮤니티가 층을 다시 찾아낼 위험(이미 아는 결과) → P1 이후 권장 | 결정 필요(엣지 정의 변경) |
 | P3 | 기준 "한 장" 선정을 없애기: 직전 스냅샷, 또는 여러 스냅샷 분할을 각각 쓰고 결과를 집계 | 선정 단계의 불안정(C9) 제거 | 합의 분할은 이미 실패(조각화) | 제안 |
 | P4 | **커뮤니티 단위 온라인 lr 적응**(커뮤니티별 Adam-HD) | 고정 배수 대신 a-3의 "그룹 내 h 공동변동"을 직접 활용 | 하이퍼그래디언트 재사용 → 결정 #7(네트워크 지표만)과 충돌 | 결정 필요 |
 | P5 | 측정 표본 확대(평균 이미지 수 증가, 5묶음)와 강건성 기준 "각 묶음 모두 무작위보다 나은가" | RQ2를 더 엄밀하게 | 시간 약 1–3시간 | 2묶음에서 이득이 없어 보류(합의) |
 | P6 | 천장 효과 완화: 더 어려운 과제나 큰 모델, 또는 학습 초기 구간 중심 평가 | 효과 여지 확대(C5) | 파이프라인 일반화 필요 | 제안 |
 | P7 | 미결 쟁점 정리: 엣지 `>` vs `≥ 0.5`, J 문턱(0.79/0.795 고정 vs run별 중앙값), v3 L = 50 처리(75 대체/규칙 완화/제외), seed 0–3 그래디언트 원본 보관 | 정의 일관성 | – | 결정 필요 |
-| P8 | 모듈러리티 Q 등 구조 지표를 계산해 저장하는 스크립트 추가 | 대화에서 언급된 Q 0.43–0.56을 git 근거로 만들기(현재는 근거 파일 없음, 부록 D) | 분석만 해당 | 제안 |
+| P8 | 모듈러리티 Q 등 구조 지표를 계산해 저장하는 스크립트 추가 | Q 0.43–0.56을 git 근거로 만들기 | 분석만 해당 | **완료** (2026-12-12, `analysis/modularity_check.py`, §4.a-1 보충, R7) |
 
 ---
 
@@ -485,5 +516,26 @@ probe 하나당 1–5, 6–10, …, 996–1000의 200장이다. update1은 검�
 | 항목 | 상태 | 필요한 조치 |
 |---|---|---|
 | v1 그림: 641–645 core 그림, v1 `core_events_1-1000.svg`, v1 ARI 그림 100장 | 학교 GPU 환경에만 있음. `outputs/mnist_mlp/v1/`은 초기 `mnist_probe.py`(epoch 단위, 연결요소 분할) 산출물이라 다른 실험임 | 사용자가 업로드하면 §4.a에 연결 |
-| 기준 분할 모듈러리티 Q 0.43–0.56 | 대화에서 언급됐지만 계산 코드와 값 파일이 git에 없음 | P8 |
 | v1 폭 비교 표(원 md §4) | `window.py` 코드는 있으나 v1 출력값은 git에 없음 | 원 md 수치를 그대로 인용만 함 |
+
+## 부록 E. 그림 해설 (무엇을 그렸고, 무엇을 보여 주나)
+보고서에 나오는 순서대로 정리했습니다. "보는 곳"은 그림에서 결론을 읽는 지점입니다.
+
+| 그림 (§) | 무엇을 그렸나 | 보는 곳 → 결론 |
+|---|---|---|
+| N1 v2 기준 네트워크 (§4.a-1) | v2 seed 42, probe 1, step 721–725 창의 그래프를 ForceAtlas2(가중치 = 엣지 점수)로 배치. 색 = 당시 Louvain 커뮤니티(회색 = 엣지 없음), 모양 = 층(● 은닉1, ■ 은닉2, ▲ 출력), 크기 = 그 창의 평균 그래디언트 크기 ‖g‖(로그), 선 굵기·진하기 = 엣지 점수(0.5–1), 굵은 검은 테두리 = core. 위치는 연결이 강할수록 가깝게 놓일 뿐 거리 자체의 수치 의미는 없음 | 큰 커뮤니티 3개(14/13/11)와 단독 뉴런 2개(n3, n30). core {n7,n12,n17}이 한 커뮤니티에 있음 → 학습률 공유 단위의 후보 |
+| v2 인접 스냅샷 ARI `update1_ari.png` (§4.a-1) | 가로 = 스냅샷 번호(5 step씩 200장), 세로 = 바로 앞 스냅샷과의 분할 ARI | 대체로 0–0.5에서 크게 흔들림 → 전체 분할은 계속 바뀌므로 '지속되는 core'를 따로 골라야 했음 |
+| R7 모듈러리티 (§4.a-1 보충) | 저장된 기준 분할 66개의 가중 모듈러리티 Q(점), 같은 그래프의 차수 유지 재배선 null 최대 Q(진회색 막대), 크기 맞춘 무작위 라벨 최대 Q(연회색 막대). 주황 = v2 probe 1, L = 1000, seed 5개 | 주황 5개가 0.425–0.555 = 대화에서 쓰던 'Q 0.43–0.56'. 모든 점이 자기 null보다 위 → 그래프 자체에 커뮤니티 구조가 있음 |
+| fig1 run·gap 길이 분포 (§4.a-2) | 왼쪽 = 두 뉴런이 연속으로 같은 커뮤니티에 있던 길이(run), 오른쪽 = 다시 만나기까지 떨어져 있던 길이(gap). 파랑 = 관측, 주황 = 스냅샷마다 라벨을 섞은 null, 세로축 로그 | 왼쪽에서 run이 길수록 관측이 null보다 수십–수백 배 많음 → 실제 공동소속은 '덜 자주, 길게' |
+| fig2 N_ℓ 유의성 (§4.a-2) | 가로 = 최소 run 길이 ℓ(1 = 원래 returns), 세로 = null보다 유의한 쌍 수. 선 = gap 허용 0, 1, 2. 점선 = 우연 기대(39) | ℓ = 1은 점선 근처(35), ℓ = 3에서 228 → returns는 우연, N₃는 유의. gap을 허용하면 오히려 감소 |
+| fig3 예측 타당도 (§4.a-2) | 앞 100장의 지표로 뒤 100장의 공동소속을 예측한 Spearman ρ(왼쪽), coverage를 통제한 부분 ρ(오른쪽) | 오른쪽에서 returns만 음수(−0.09), N₃ +0.11, 최장 유지(gap 1–2) +0.20 이상 → 재결합은 길이를 봐야 정보가 있음 |
+| fig5 core 순위 (§4.a-2) | core 후보의 백분위 평균 점수 순위. 왼쪽 = 원래 점수(returns), 오른쪽 = A-1(N₃) | 두 방식 모두 1위 {n7,n12,n17} → 지표를 바꿔도 core 유지. 다만 2위와 차이가 작음(0.868 vs 0.865) |
+| fig4 엣지 점수 vs 하이퍼그래디언트 (§4.a-3) | 창 w에서 만든 그룹을 창 w+1에서 평가. 파랑 = 그룹 내 h 부호 일치율, 주황 = 그룹 내 h 평균 상관. 막대 = 현재 엣지 그룹, h 상관 엣지 그룹, 크기 맞춘 무작위 2종. 왼쪽 = 가중치만, 오른쪽 = 편향 포함 | 주황에서 현재 엣지 0.218 > h 상관 0.159 > 무작위 0.10 → 현재 엣지로 묶은 그룹이 다음 구간 학습률 신호를 함께 움직임. 편향을 넣어도 같음 |
+| R2 v2 비교 실험 (§4.b) | (a) seed별 손실면적비(Adam 대비, 1 미만이 좋음). 회색 막대 = 무작위 분할 20개 범위, 파란 점 = core + R2, 보라 = Adam-HD. (b) core 선정 36건의 무작위 대비 백분위 히스토그램 | (a) seed 42만 무작위보다 낮고 다른 seed는 범위 안. (b) 0–1에 고르게 퍼져 평균 0.50 → 우연 수준 |
+| R1 step별 정확도 (§4.b) | 저장된 가중치로 평가한 train/val/test 정확도, 점선 0.90 | step 1000에서 test 0.890으로 거의 평탄 → 분기 후 개선 여지가 작음(천장 효과) |
+| R3 특징 재현성 (§4.b-1) | 행 = q̄와 후보 특징 5개, 열 = seed. 칸의 숫자 = 커뮤니티 간 차이가 무작위 그룹보다 큰지에 대한 순열 p. 초록(작은 p) = 커뮤니티마다 다름 | 대부분 빨강(큰 p) → R2가 쓴 '평균 수준' 특징은 커뮤니티를 구별하지 못함 |
+| R4 수렴속도 (§4.b-2) | 가로 = 관측 길이 L, 세로 = core가 무작위보다 목표 정확도에 빨리 도달한 비율. 선 = 목표 0.85/0.88/0.90, 점선 0.5 = 우연 | 모든 선이 0.24–0.64에서 0.5 근처 → 도달 시간으로 봐도 core ≈ 무작위 |
+| R5 batch 의존성·v3 일치도 (§4.c, §4.d) | (a) 같은 step·뉴런에서 측정 batch만 바꿨을 때 그래디언트 방향 코사인, 시기별. (b) 같은 창 분할 ARI: 파랑 = v3 평균(묶음 A vs B), 회색 = 단일 batch(1 vs 2), 선 = seed. (c) 고른 기준 분할끼리의 ARI: v2 단일 batch(batch 1–5 쌍) vs v3 평균(A vs B) | (a) 0.28 → 0.05: 단일 30장은 잡음 지배. (b) 파랑이 회색의 2–3배: 평균하면 네트워크는 안정. (c) 두 상자 모두 낮음: '한 장 고르기'는 여전히 불안정 |
+| N2, N3 v3 묶음 A/B 기준 네트워크 (§4.d) | seed 42, L = 200에서 묶음 A(probe 1–25 평균)와 B(26–50 평균)가 각각 고른 기준 네트워크. 그리는 방식은 N1과 같음 | A는 step 171–175, core {n4,n16}, B는 step 056–060, core {n17,n29} → 같은 모델인데 고른 시점과 core가 다름 |
+| R6 v3 튜닝 (§4.d) | (a) network 분할의 무작위 10개 대비 백분위(보라 = Adam, 파랑 = SGD, 점선 0.5). (b) 단일 lr 튜닝 대비 손실면적비(1 미만이 좋음), 그룹 방식별. (c) 튜닝 없는 Adam 0.001 대비 손실면적 | (a) 평균 0.56 / 0.48, 고르게 퍼짐 → network ≈ random. (b) SGD 층별만 1 아래(약 0.985). (c) 튜닝한 Adam이 가장 낮음 → 'Adam 0.001이 최적이 아니었다'는 뜻이지 network나 SGD의 성과가 아님 |
+| R8 층 + 네트워크 세분 (§4.e) | (a) 층×네트워크 세분의 층×무작위 세분 10개 대비 백분위 히스토그램(점선 0.5, 주황 = 평균). (b) 단일 lr 튜닝 대비 손실면적비: 층 3그룹, 층×네트워크, 층×무작위 중앙. 회색 선 = 같은 조합 | (a) 0–1에 퍼져 평균 0.51 → 우연. (b) 세 상자가 같은 높이(0.985 / 0.986 / 0.983) → 층을 커뮤니티로 더 나눠도 이득 없음 |
