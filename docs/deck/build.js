@@ -136,15 +136,16 @@ const flow = [
   ["b", "비교", "core+R2\n이득 재현 안 됨", "원인 분리"],
   ["b-1·2", "원인", "수준 특징 차이 없음\n수렴속도도 우연", "측정 자체 의심"],
   ["c", "batch", "단일 batch는\n잡음 지배", "평균 + 이른 구간"],
-  ["d", "v3", "일치도 2–3배↑\nnetwork ≈ random", "제안: 층+네트워크"],
+  ["d", "v3", "일치도 2–3배↑\nnetwork ≈ random", "층 이상 정보?"],
+  ["e", "층×망", "층 안 세분도\n우연 (0.51)", "결론: 층뿐"],
 ];
 flow.forEach(([k, h, b, nx], i) => {
-  const x = 0.5 + i * 1.57;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.6, w: 1.45, h: 2.6, fill: { color: i >= 4 ? C.background2 : C.background2 }, line: { color: i === 7 ? HEX.accent2 : HEX.accent3, width: i === 7 ? 2 : 0.75 }, rectRadius: 0.08 });
-  chip(s, x + 0.35, 1.75, k, i < 4 ? C.accent1 : (i < 7 ? C.accent4 : C.accent2));
-  txt(s, h, { x: x + 0.05, y: 2.25, w: 1.35, h: 0.4, fontSize: 15, bold: true, color: C.text2, align: "center" });
-  txt(s, b, { x: x + 0.05, y: 2.75, w: 1.35, h: 1.4, fontSize: 12.5, align: "center" });
-  txt(s, "→ " + nx, { x, y: 4.35, w: 1.45, h: 0.8, fontSize: 11, color: C.accent3, align: "center" });
+  const x = 0.5 + i * 1.385, W = 1.29;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.6, w: W, h: 2.6, fill: { color: C.background2 }, line: { color: i === 8 ? HEX.accent2 : HEX.accent3, width: i === 8 ? 2 : 0.75 }, rectRadius: 0.08 });
+  chip(s, x + (W - 0.75) / 2, 1.75, k, i < 4 ? C.accent1 : (i < 8 ? C.accent4 : C.accent2));
+  txt(s, h, { x: x + 0.03, y: 2.25, w: W - 0.06, h: 0.4, fontSize: 14, bold: true, color: C.text2, align: "center" });
+  txt(s, b, { x: x + 0.03, y: 2.75, w: W - 0.06, h: 1.4, fontSize: 11.5, align: "center" });
+  txt(s, "→ " + nx, { x, y: 4.35, w: W, h: 0.8, fontSize: 10.5, color: C.accent3, align: "center" });
 });
 txt(s, [{ text: "청록 = 구조 검증(긍정 결과)   ", options: { color: C.accent1, bold: true } }, { text: "적갈 = 효용 검증(부정 결과)   ", options: { color: C.accent4, bold: true } }, { text: "주황 = 최신 단계", options: { color: C.accent2, bold: true } }], { x: 0.5, y: 5.5, w: 12.3, h: 0.4, fontSize: 14 });
 
@@ -180,7 +181,8 @@ table(s, [
   ["b-2 속도", "기존 curves.json에서 정확도 0.85/0.88/0.90 첫 도달 step → 무작위 대비 백분위 (새 학습 없음)", "analysis/convergence_speed.py", "사용자 제안"],
   ["c batch", "seed 0–3에서 batch 1–5로 고른 기준 분할 간 ARI, 같은 step·뉴런의 batch 간 방향 코사인(시기별), s·Δs 시계열 상관", "analysis/batch_robustness.py", "사용자 질문"],
   ["d v3", "묶음 A(1–25)·B(26–50) 750장 평균 그래디언트, step 1–200, L ∈ {100,150,200}. 튜닝: 단일 lr 격자 → 그룹 배수 ×¼–×4 좌표 탐색 2 pass, 반대 묶음 채점, 평가 세트 최종. network·layer·single·random×10·default × SGD·Adam = 60조합", "experiments/v3_avg_network.py, tune.py, analysis/v3_set_agreement.py, v3_consensus_check.py", "2026-12-12"],
-], [1.2, 6.9, 3.2, 1.0], 1.3, 12.5, 0.85);
+  ["e 층×망", "층 3개 × v3 커뮤니티 교차 그룹(layernet) vs 층 안 무작위 세분 10개(layerrand, 그룹 수·크기 동일). d와 같은 튜닝 규칙·예산, SGD, 30조합 330회", "tune.py (layernet, layerrandNN), run_v3_layernet.sh, summarize_v3_layernet.py", "P1 승인"],
+], [1.2, 6.9, 3.2, 1.0], 1.3, 11.5, 0.76);
 
 // transition logic (report §4 "→ 넘어간 로직")
 s = content("단계 전환 로직 (1/2): 왜 다음 단계로 갔나",
@@ -202,8 +204,9 @@ table(s, [
   ["b-2 → c", "튜닝 설계 중 사용자 지적: 'batch 1로 고른 네트워크를 다른 probe에 똑같이 적용하려면, 그 네트워크가 다른 batch에서도 best여야 하지 않나?' → 기존 값으로 바로 검증"],
   ["c → d", "사용자: '그러면 step 1000이 너무 늦게 자른 것 때문이냐?' → 시기(늦을수록 코사인 하락)와 측정량(이른 시기에도 0.26–0.28) 둘 다 원인 → 여러 batch 평균(잡음↓) + 이른 구간(step ≤ 200)"],
   ["d 안에서", "두 묶음이 다른 네트워크를 고름 → 사용자 해석: '네트워크 고르는 기준도 규칙을 찾을 수 없다' → 대신 '각각 따로 해도 다 잘 나오면 강건'으로 각각 튜닝. 2묶음에서 이득이 없어 합의대로 5묶음은 생략"],
-  ["d → 제안", "쓸모가 확인된 유일한 구조는 층(그래디언트 크기 수준). 다음 질문은 '네트워크가 층 구분 이상의 정보를 주는가'(P1: 층 + 네트워크 세분 vs 층 + 무작위 세분)"],
-], [1.9, 10.4], 1.3, 14, 0.88);
+  ["d → e", "쓸모가 확인된 유일한 구조는 층(그래디언트 크기 수준). 다음 질문은 '네트워크가 층 구분 이상의 정보를 주는가'(P1: 층 + 네트워크 세분 vs 층 + 무작위 세분)"],
+  ["e → 결론", "규칙 배정(b), 튜닝(d), 층 안 세분(e) 세 방식 모두 무작위와 구별 안 됨 → RQ3 '아니오'. 남은 방향은 엣지에 크기 수준 포함(P2), 다른 과제(P6)"],
+], [1.9, 10.4], 1.3, 13, 0.78);
 
 // a: v1
 s = content("a. v1 원 파이프라인: '전체 군집' 대신 '지속되는 core'를 보다",
@@ -368,6 +371,15 @@ stat(s, 3.9, 4.5, 2.8, "0.985", "SGD 층별 3그룹 손실면적비 (약 1.5% �
 card(s, 7.0, 4.5, 5.8, 1.5, "좋았던 점 · 의의", "다이얼 수 효과를 무작위로 통제해 잘못된 귀인을 막음. 층(크기 수준 차이)이 유효한 분리 기준이라는 단서. 그룹 튜닝은 과적합(단일 lr 대비 1.005/1.002), test 0.902–0.905");
 takeaway(s, "튜닝 SGD < Adam 0.001은 성과 아님: 튜닝한 Adam(0.004)이 튜닝 SGD보다 약 9% 더 좋음 → 'Adam 0.001이 최적이 아니었다'", 6.15);
 
+// e: layer x network
+s = content("e. 층 안을 네트워크로 더 나눠도 무작위 세분과 같다",
+  "제안 P1을 사용자 승인 후 실행했습니다. layernet은 층 3개 × v3 기준 네트워크 커뮤니티의 교차 그룹(9–21개), layerrand는 각 층 안에서 커뮤니티 라벨만 섞어 그룹 수와 크기를 맞춘 무작위 세분 10개입니다. 튜닝 규칙과 예산은 d와 같고 SGD만 썼습니다. 튜닝 SGD가 Adam 기본값보다 낮은 손실을 보여도 성과로 보지 않습니다(튜닝 Adam이 약 9% 더 좋음).");
+img(s, "docs/figures/R8_layer_network_subdivision.png", 0.5, 1.3, 12.3, 3.15, "R8 층 + 네트워크 세분");
+stat(s, 0.6, 4.5, 3.0, "0.51", "층×네트워크의 층×무작위 대비 백분위 (n=30, 우연 0.5)", C.accent4);
+stat(s, 3.7, 4.5, 3.6, "0.985 / 0.986 / 0.983", "손실면적비: 층 3그룹 / 층×네트워크 / 층×무작위", C.accent4, 20);
+card(s, 7.4, 4.5, 5.4, 1.5, "좋았던 점 · 의의", "같은 예산·같은 그룹 크기의 무작위 세분과 맞붙여 P1을 한 번에 판정. 학습률에 쓸모 있는 구조는 층(크기 수준)뿐임을 확인");
+takeaway(s, "→ 결론: 규칙(b)·튜닝(d)·층 안 세분(e) 모두 무작위와 구별 안 됨. 남은 방향은 엣지에 크기 수준 포함(P2)", 6.15);
+
 // ---------------- Conclusions ----------------
 sec("결론과 제안");
 s = pres.addSlide({ masterName: "SECTION", sectionTitle: section });
@@ -379,8 +391,8 @@ s = content("연구 질문별 답",
 const ans = [
   ["RQ1 구조", "예", "N₃ 유의 228쌍 (우연 39) · 다음 구간 h 상관 0.218 vs 0.10 · Q 66개 모두 재배선 null 초과", C.accent5],
   ["RQ2 강건성", "부분적", "단일 batch: 아니오 (코사인 0.05, ARI 0.03–0.19) · 평균: 네트워크는 2–3배↑, 기준 한 장 선정은 불안정", C.accent2],
-  ["RQ3 효용", "아니오", "R2 백분위 0.48–0.55 · 수렴속도 0.24–0.64 · 튜닝 0.56 / 0.48", C.accent4],
-  ["주 질문", "증거 없음", "Adam·무작위보다 빠르거나 낮다는 증거 없음. 층별만 SGD 약 1.5% 이득", C.accent4],
+  ["RQ3 효용", "아니오", "R2 백분위 0.48–0.55 · 수렴속도 0.24–0.64 · 튜닝 0.56 / 0.48 · 층 안 세분 0.51", C.accent4],
+  ["주 질문", "증거 없음", "Adam·무작위보다 빠르거나 낮다는 증거 없음. 층별만 SGD 약 1.5%, 층을 더 나눠도 이득 없음", C.accent4],
 ];
 ans.forEach(([q, a, e, c], i) => {
   const y = 1.4 + i * 1.12;
@@ -399,7 +411,7 @@ const wins = [
   ["구조의 존재", "두 종류의 null 검정으로 그래디언트 공동변동 구조가 우연 이상임을 보임 (a-2, a-3)"],
   ["평가 틀", "무작위 분할·seed·batch·데이터 역할 분리 → 거짓 양성(seed 42의 95%)과 잘못된 귀인(튜닝 효과)을 실제로 걸러냄 (b, d)"],
   ["측정 지침", "단일 30장 대신 평균 그래디언트를 쓰면 네트워크 일치도 2–3배 (c, d)"],
-  ["다음 단서", "층(그래디언트 크기 수준)이 유효한 분리 기준. 현재 엣지는 크기 수준을 보지 않음 (d)"],
+  ["다음 단서", "층(그래디언트 크기 수준)이 유효한 분리 기준이고 네트워크는 그 위에 정보를 더하지 않음. 현재 엣지는 크기 수준을 보지 않음 (d, e)"],
   ["원인 특정", "lr은 그래프가 구별하는 성질(공동변동)로 정해야 한다는 설계 교훈 (b-1)"],
 ];
 wins.forEach(([h, b], i) => {
@@ -407,16 +419,16 @@ wins.forEach(([h, b], i) => {
   card(s, 0.5 + col * 4.15, 1.4 + row * 2.4, 3.95, 2.2, h, b);
 });
 
-s = content("제안: 다음은 '네트워크가 층 이상의 정보를 주는가'",
-  "P1이 추천안이며 실험 스레드에서 병렬로 진행 중이고, 결과는 이 발표에 포함되지 않았습니다. P2는 층을 다시 찾아낼 위험이 있어 P1 이후를 권합니다. P4는 사용자 결정 #7(네트워크 지표만)과 충돌하므로 결정이 필요합니다.");
+s = content("제안: P1은 완료, 다음은 엣지에 크기 수준을 넣을지",
+  "P1은 실행했고 결과는 e 슬라이드입니다(백분위 0.51). 다음 후보는 P2인데, 커뮤니티가 층을 다시 찾아낼 위험이 있어 결정이 필요합니다. P4는 사용자 결정 #7(네트워크 지표만)과 충돌하므로 결정이 필요합니다.");
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 1.4, w: 5.6, h: 4.5, fill: { color: C.text2 }, line: { type: "none" }, rectRadius: 0.08 });
-txt(s, "P1 (추천) 층 + 네트워크 세분", { x: 0.75, y: 1.6, w: 5.1, h: 0.5, fontSize: 18, bold: true, color: C.background1 });
+txt(s, "P1 (완료) 층 + 네트워크 세분", { x: 0.75, y: 1.6, w: 5.1, h: 0.5, fontSize: 18, bold: true, color: C.background1 });
 txt(s, [
   { text: "각 층 안을 v3 커뮤니티로 나눠 튜닝하고, 층 + 같은 크기 무작위 세분과 비교", options: { breakLine: true } },
   { text: " ", options: { breakLine: true } },
   { text: "확인: 네트워크가 층 이상의 정보를 주는가", options: { breakLine: true } },
   { text: "위험: 그룹 수 증가 → 튜닝 과적합. 무작위 세분 대조가 필수", options: { breakLine: true } },
-  { text: "비용: 현재 코드·정의 그대로, 약 1시간 (진행 중)" },
+  { text: "결과(e): 백분위 0.51, 층 3그룹 0.985 vs 층×네트워크 0.986 → 층 위 추가 정보 없음" },
 ], { x: 0.75, y: 2.2, w: 5.1, h: 3.5, fontSize: 14, color: C.background1 });
 const props = [["P2", "엣지 점수에 크기 수준(평균 log‖g‖) 포함", "결정 필요"], ["P3", "기준 '한 장' 선정 없애기 (직전 스냅샷, 여러 분할 집계)", "제안"], ["P4", "커뮤니티 단위 온라인 lr 적응 (커뮤니티별 Adam-HD)", "결정 필요"], ["P5", "측정 표본 확대·5묶음 강건성", "보류(합의)"], ["P6", "천장 효과 완화: 더 어려운 과제·큰 모델", "제안"], ["P7", "미결: 엣지 > vs ≥, J 문턱, L=50, 그래디언트 보관", "결정 필요"], ["P8", "모듈러리티 Q 계산 스크립트 (analysis/modularity_check.py)", "완료"]];
 props.forEach(([k, b, st], i) => {
@@ -427,7 +439,7 @@ props.forEach(([k, b, st], i) => {
 });
 
 s = content("근거 지도: 결론마다 그림·코드·값",
-  "모든 그림, 코드, 값 파일은 저장소 sua6920/network-science, 브랜치 claude/project-thread-i0nl3h와 PR 2에 있습니다. R1–R7은 기존 CSV·로그·그래프만 읽어 그린 요약 그림입니다. v1 그림은 git에 없어서 결론에 쓰지 않았습니다.");
+  "모든 그림, 코드, 값 파일은 저장소 sua6920/network-science, 브랜치 claude/project-thread-i0nl3h와 PR 2에 있습니다. R1–R8은 기존 CSV·로그·그래프만 읽어 그린 요약 그림이고, N1–N3은 보관된 그래디언트로 당시 로직을 재현해 ForceAtlas2로 그린 네트워크입니다. v1 그림은 git에 없어서 결론에 쓰지 않았습니다.");
 const rows = [
   ["결론", "그림", "코드", "값"],
   ["C1–C2 지속 구조, core 유지", "fig1–3, fig5, N1", "run_metric_check.py, select_core.py", "run_metric_check_v2seed42.log"],
@@ -438,10 +450,11 @@ const rows = [
   ["C8–C9 batch 잡음, 평균 효과", "R5, N2, N3", "batch_robustness.py, v3_set_agreement.py", "batch_robustness.log, v3_set_agreement.log"],
   ["C10 튜닝 network ≈ random", "R6", "tune.py, summarize_v3_tune.py", "v3_tune_summary.csv, v3_tune_by_arm.csv"],
   ["C11 기준 분할 Q (0.43–0.56 출처)", "R7", "modularity_check.py", "modularity_check.csv, .log"],
+  ["C12 층 안 세분 ≈ 무작위", "R8", "tune.py (layernet), summarize_v3_layernet.py", "v3_layernet_summary.csv"],
 ];
 s.addTable(rows.map((r, i) => r.map(c => ({ text: c, options: { bold: i === 0, color: i === 0 ? HEX.lt1 : HEX.dk1, fill: { color: i === 0 ? HEX.dk2 : (i % 2 ? HEX.lt2 : HEX.lt1) } } }))),
-  { x: 0.5, y: 1.35, w: 12.3, colW: [3.2, 2.5, 3.6, 3.0], fontSize: 11.5, fontFace: "Malgun Gothic", border: { type: "solid", pt: 0.5, color: "D5DCE3" }, rowH: 0.48, valign: "middle" });
-txt(s, "R1–R7 생성: docs/figures/make_report_figures.py · 보고서: docs/research_report.md (PR 2)", { x: 0.5, y: 6.25, w: 12.3, h: 0.4, fontSize: 12, color: C.accent3 });
+  { x: 0.5, y: 1.35, w: 12.3, colW: [3.2, 2.5, 3.6, 3.0], fontSize: 11.5, fontFace: "Malgun Gothic", border: { type: "solid", pt: 0.5, color: "D5DCE3" }, rowH: 0.44, valign: "middle" });
+txt(s, "R1–R8: make_report_figures.py · N1–N3: make_network_fa2.py · 보고서: docs/research_report.md", { x: 0.5, y: 6.25, w: 12.3, h: 0.4, fontSize: 12, color: C.accent3 });
 
 (async () => {
   await pres.writeFile({ fileName: "/tmp/deck/research_deck.pptx" });

@@ -230,3 +230,30 @@ ax.set_ylabel("weighted modularity Q")
 ax.set_title("R7. modularity of selected reference partitions (orange = source of 'Q 0.43-0.56')")
 ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=1)
 save(fig, "R7_modularity.png")
+
+# ---------------- R8 층 + 네트워크 세분 (P1, SGD) ----------------
+ln = pd.read_csv(ROOT / "experiments/results/v3_layernet_summary.csv")
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw=dict(width_ratios=[1, 1.25]))
+ax = axes[0]
+ax.hist(ln.ln_pct, bins=np.arange(-0.05, 1.1, 0.1), color=C_NET, edgecolor="white")
+ax.axvline(0.5, ls="--", color="k", lw=0.8)
+ax.axvline(ln.ln_pct.mean(), color=C_LAYER, lw=1.5, label=f"mean {ln.ln_pct.mean():.2f} (chance 0.5, n={len(ln)})")
+ax.set_xlabel("layer x network percentile vs 10 layer x random subdivisions")
+ax.set_ylabel("# (seed x L x set)")
+ax.set_title("R8a. network subdivision inside layers = random")
+ax.legend(frameon=False, fontsize=7.5, loc="upper left")
+ax = axes[1]
+cols = [("layer_ratio", "layer\n(3 groups)", C_LAYER), ("layernet_ratio", "layer x network", C_NET), ("layerrand_med", "layer x random\n(median of 10)", C_RAND)]
+bp = ax.boxplot([ln[c] for c, _, _ in cols], widths=0.55, patch_artist=True)
+for b, (_, _, c) in zip(bp["boxes"], cols):
+    b.set_facecolor(c)
+for i in range(len(ln)):
+    ax.plot([1, 2, 3], [ln[c].iloc[i] for c, _, _ in cols], color="#999999", lw=0.4, alpha=0.5, zorder=0)
+for k, (c, _, _) in enumerate(cols):
+    ax.text(k + 1, ax.get_ylim()[1] if False else 1.115, f"mean {ln[c].mean():.3f}", ha="center", fontsize=7.5)
+ax.axhline(1, color="k", lw=0.8)
+ax.set_xticks([1, 2, 3], [l for _, l, _ in cols], fontsize=8)
+ax.set_ylabel("loss-area ratio vs tuned single LR (<1 better)")
+ax.set_ylim(0.89, 1.13)
+ax.set_title("R8b. SGD: subdividing layers adds nothing (lines = same combo)")
+save(fig, "R8_layer_network_subdivision.png")
