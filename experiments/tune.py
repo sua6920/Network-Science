@@ -11,7 +11,7 @@
     - r2: network 분할 + 기존 R2 배수(튜닝 없음, 전역 최선 학습률 위에)
  3) 최종 평가: 튜닝된 설정으로 FINAL_STEPS 학습, 배치 순서 r=0,1,2, 평가 세트에서 20 step마다 NLL·정확도.
 세트 (데이터 분할은 v2와 동일):
- - 튜닝 세트: val 30–1499 (probe 2–50; probe 1 이미지는 네트워크 측정에 썼으므로 제외)
+ - 튜닝 세트: --tune-probes (v3 기본 운용: 네트워크 probe 1–25 → 튜닝 26–50, 네트워크 26–50 → 튜닝 1–25)
  - 평가 세트: val 1500–2999 (probe 51–100) + test 1,000 = 2,500장 (compare.py와 동일)
  - 튜닝 목적함수: 튜닝 세트 NLL의 20 step 간격 평균 (step 20..HORIZON), 배치 순서 r=0
 """
@@ -34,6 +34,8 @@ p.add_argument("--passes", type=int, default=2)
 p.add_argument("--final-steps", type=int, default=2000)
 p.add_argument("--orders", default="0,1,2")
 p.add_argument("--out", type=Path, required=True)
+p.add_argument("--tune-probes", default="2-50", help="튜닝 채점 세트 probe 범위 (네트워크 측정에 쓴 probe와 겹치지 않게)")
+p.add_argument("--tag", default="", help="출력 파일명 꼬리표 (예: 네트워크 측정 묶음)")
 a = p.parse_args()
 torch.set_num_threads(1)
 a.out.mkdir(parents=True, exist_ok=True)
@@ -55,7 +57,8 @@ data = MNIST(root="./data/", download=False, train=False, transform=ToTensor())
 train, val, test = random_split(data, [0.6, 0.3, 0.1], generator=torch.Generator().manual_seed(42))
 load = lambda ds: next(iter(DataLoader(ds, batch_size=len(ds))))
 TRX, TRY = load(train)
-TUX, TUY = load(Subset(val, range(30, 1500)))
+_lo, _hi = map(int, a.tune_probes.split("-"))
+TUX, TUY = load(Subset(val, range((_lo - 1) * 30, _hi * 30)))  # probe k = val[(k-1)*30 : k*30]
 EVX, EVY = load(ConcatDataset([Subset(val, range(1500, 3000)), test]))
 TEX, TEY = load(test)
 crit = nn.CrossEntropyLoss()
@@ -127,7 +130,7 @@ def objective(lr, mult):
     evals.append(dict(lr=lr, mult={str(i): mult[g[0]] for i, g in enumerate(groups)}, obj=v)); return v
 
 t0 = time.perf_counter()
-base_file = a.out.parent / f"base_{a.opt}.json"
+base_file = a.out / f"base_{a.opt}.json"
 ones = {n: 1.0 for n in nodes}
 if a.grouping == "single":
     grid = [1e-3 * 2 ** k for k in range(-4, 4)] if a.opt == "adam" else [0.1 * 2 ** k for k in range(-5, 3)]
@@ -165,8 +168,8 @@ final = []
 for r in [int(x) for x in a.orders.split(",")]:
     curve, div = train_eval(lr, mult, r, a.final_steps, EVX, EVY, with_acc=True)
     final.append(dict(order=r, curve=curve, diverged=div))
-(a.out / f"{a.opt}_{a.grouping}.json").write_text(json.dumps(dict(
+(a.out / f"{a.opt}_{a.grouping}{a.tag}.json").write_text(json.dumps(dict(
     run=str(a.run), seed=SEED, opt=a.opt, grouping=a.grouping, partition=str(part_path), branch_after=L,
-    horizon=a.horizon, passes=a.passes, lr=lr, groups=groups, mult=mult, n_evals=len(evals), evals=evals,
+    tune_probes=a.tune_probes, horizon=a.horizon, passes=a.passes, lr=lr, groups=groups, mult=mult, n_evals=len(evals), evals=evals,
     final=final, seconds=time.perf_counter() - t0), ensure_ascii=False))
 print(f"done {a.opt} {a.grouping}: lr={lr:g}, evals={len(evals)}, {time.perf_counter()-t0:.0f}s", flush=True)

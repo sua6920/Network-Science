@@ -13,3 +13,7 @@ outputs/run_*/weights/
 outputs/run_*/optimizer/
 outputs/run_*/rng/
 !outputs/run_*/networks/*_update[1-5].graphml
+# v3 (batch 평균 네트워크): edges csv는 graphml로 재생성 가능, weights·optimizer는 원 run 링크, 튜닝 진행 중 파일
+outputs/v3_avgnet/*/edges/
+outputs/v3_avgnet/*/weights
+outputs/v3_avgnet/*/optimizer

@@ -1,0 +1,68 @@
+outputs/v3_avgnet/seed0 | 검증 배치 1 | 그래프 30개 | 뉴런 40개
+0.8188124567995683
+[]
+node  start_step  end_step  snapshots  span_steps              core
+  n8          91       120          6          30           n8, n20
+ n20          91       120          6          30           n8, n20
+ n14          96       125          6          30          n14, n33
+ n33          96       125          6          30          n14, n33
+ n24          26        50          5          25          n24, n30
+ n30          26        50          5          25          n24, n30
+  n6          81       105          5          25           n6, n40
+ n10          81       105          5          25     n10, n22, n29
+ n22          81       105          5          25     n10, n22, n29
+ n29          81       105          5          25     n10, n22, n29
+ n40          81       105          5          25           n6, n40
+  n2          96       120          5          25 n2, n14, n15, n33
+  n8          96       120          5          25      n8, n17, n20
+ n14          96       120          5          25 n2, n14, n15, n33
+ n15          96       120          5          25 n2, n14, n15, n33
+ n17          96       120          5          25      n8, n17, n20
+ n20          96       120          5          25      n8, n17, n20
+ n33          96       120          5          25 n2, n14, n15, n33
+  n9         126       150          5          25      n9, n11, n15
+ n11         126       150          5          25      n9, n11, n15
+ width_snapshots  width_steps  n_bands  spark_total  spark_cut  persistent_coverage
+              10           50        3          294         70             0.010033
+               6           30        5          294         91             0.044110
+               5           25        6          294        139             0.092372
+
+판정: 검출된 spark를 모두 보존하는 고정 폭이 없습니다.
+가장 적게 잘리는 후보: 50 step
+/home/user/network-science/outputs/v3_avgnet/seed0/avg26-50_L0150_analysis/core_events_1-150.svg
+SVG: /home/user/network-science/outputs/v3_avgnet/seed0/avg26-50_L0150_analysis/core_events_1-150.svg
+네트워크 폴더: /home/user/network-science/outputs/v3_avgnet/seed0/networks
+avg26-50의 GraphML (step ≤ 150): 30개 / 예상 30개
+core 점수와 후보 네트워크의 평균 ARI를 계산하는 중...
+지표별 상위 5개 (크기는 노드 수, 길이는 step)
+bars [((14, 33), 1), ((1, 23), 1), ((9, 11, 15), 1), ((10, 22, 29), 1), ((7, 12, 25, 35), 1)]
+size [((2, 8, 14, 15, 17, 18, 20, 33), 8), ((9, 13, 17, 20, 24, 25, 28), 7), ((4, 5, 13, 25, 27, 36), 6), ((7, 10, 12, 26, 31, 38), 6), ((12, 16, 20, 22, 26, 35), 6)]
+recur [((9, 21), 5), ((14, 33), 3), ((19, 31), 3), ((1, 23), 2), ((11, 30, 40), 2)]
+longest_steps [((19, 33), 45), ((14, 33), 40), ((1, 23), 40), ((8, 20), 40), ((3, 20), 35)]
+선정 core (14, 33)
+ end_step                                                             path  mean_ari
+      100 outputs/v3_avgnet/seed0/networks/steps0096-0100_avg26-50.graphml  0.038343
+       85 outputs/v3_avgnet/seed0/networks/steps0081-0085_avg26-50.graphml  0.030114
+      105 outputs/v3_avgnet/seed0/networks/steps0101-0105_avg26-50.graphml  0.029765
+       70 outputs/v3_avgnet/seed0/networks/steps0066-0070_avg26-50.graphml  0.027460
+      120 outputs/v3_avgnet/seed0/networks/steps0116-0120_avg26-50.graphml  0.024447
+       45 outputs/v3_avgnet/seed0/networks/steps0041-0045_avg26-50.graphml  0.022834
+      110 outputs/v3_avgnet/seed0/networks/steps0106-0110_avg26-50.graphml  0.022178
+       80 outputs/v3_avgnet/seed0/networks/steps0076-0080_avg26-50.graphml  0.022033
+       75 outputs/v3_avgnet/seed0/networks/steps0071-0075_avg26-50.graphml  0.020550
+       60 outputs/v3_avgnet/seed0/networks/steps0056-0060_avg26-50.graphml  0.019555
+       40 outputs/v3_avgnet/seed0/networks/steps0036-0040_avg26-50.graphml  0.018669
+      135 outputs/v3_avgnet/seed0/networks/steps0131-0135_avg26-50.graphml  0.017987
+      115 outputs/v3_avgnet/seed0/networks/steps0111-0115_avg26-50.graphml  0.014940
+       30 outputs/v3_avgnet/seed0/networks/steps0026-0030_avg26-50.graphml  0.011463
+       35 outputs/v3_avgnet/seed0/networks/steps0031-0035_avg26-50.graphml  0.010223
+        5 outputs/v3_avgnet/seed0/networks/steps0001-0005_avg26-50.graphml  0.006149
+      125 outputs/v3_avgnet/seed0/networks/steps0121-0125_avg26-50.graphml  0.004021
+      130 outputs/v3_avgnet/seed0/networks/steps0126-0130_avg26-50.graphml  0.002008
+       25 outputs/v3_avgnet/seed0/networks/steps0021-0025_avg26-50.graphml  0.000990
+기준 네트워크 outputs/v3_avgnet/seed0/networks/steps0096-0100_avg26-50.graphml
+
+선정된 core: ['n14', 'n33']
+기준 네트워크: outputs/v3_avgnet/seed0/networks/steps0096-0100_avg26-50.graphml
+뉴런별 커뮤니티: {'n1': np.int64(3), 'n2': np.int64(2), 'n3': np.int64(3), 'n4': np.int64(1), 'n5': np.int64(1), 'n6': np.int64(0), 'n7': np.int64(3), 'n8': np.int64(2), 'n9': np.int64(1), 'n10': np.int64(3), 'n11': np.int64(1), 'n12': np.int64(1), 'n13': np.int64(1), 'n14': np.int64(2), 'n15': np.int64(2), 'n16': np.int64(0), 'n17': np.int64(2), 'n18': np.int64(2), 'n19': np.int64(2), 'n20': np.int64(2), 'n21': np.int64(1), 'n22': np.int64(3), 'n23': np.int64(2), 'n24': np.int64(0), 'n25': np.int64(3), 'n26': np.int64(0), 'n27': np.int64(2), 'n28': np.int64(3), 'n29': np.int64(3), 'n30': np.int64(0), 'n31': np.int64(2), 'n32': np.int64(0), 'n33': np.int64(2), 'n34': np.int64(1), 'n35': np.int64(3), 'n36': np.int64(0), 'n37': np.int64(3), 'n38': np.int64(2), 'n39': np.int64(2), 'n40': np.int64(0)}
+저장된 그림: /home/user/network-science/outputs/v3_avgnet/seed0/avg26-50_L0150_analysis/steps0096-0100_avg26-50_core.png

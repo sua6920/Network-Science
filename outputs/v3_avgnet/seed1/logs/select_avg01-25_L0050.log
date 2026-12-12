@@ -1,0 +1,28 @@
+outputs/v3_avgnet/seed1 | 검증 배치 1 | 그래프 10개 | 뉴런 40개
+0.8211086404326859
+['n12', 'n21', 'n28', 'n29', 'n30']
+node  start_step  end_step  snapshots  span_steps               core
+ n11           6        30          5          25           n11, n15
+ n15           6        30          5          25           n11, n15
+  n7          11        35          5          25            n7, n10
+ n10          11        35          5          25            n7, n10
+ n11           6        25          4          20      n11, n15, n40
+ n15           6        25          4          20      n11, n15, n40
+ n40           6        25          4          20      n11, n15, n40
+  n3          11        30          4          20        n3, n7, n10
+  n7          11        30          4          20        n3, n7, n10
+ n10          11        30          4          20        n3, n7, n10
+  n2          16        35          4          20        n2, n7, n10
+  n7          16        35          4          20        n2, n7, n10
+ n10          16        35          4          20        n2, n7, n10
+ n20          31        50          4          20      n20, n32, n35
+ n32          31        50          4          20      n20, n32, n35
+ n35          31        50          4          20      n20, n32, n35
+ n11           6        20          3          15 n11, n15, n36, n40
+ n15           6        20          3          15 n11, n15, n36, n40
+ n36           6        20          3          15 n11, n15, n36, n40
+ n40           6        20          3          15 n11, n15, n36, n40
+Traceback (most recent call last):
+  File "/home/user/network-science/step_probe/new_exp.py", line 276, in <module>
+    raise ValueError("현재 관측 길이에서 최소 폭·등분·구간 수 조건을 만족하는 후보가 없습니다.")
+ValueError: 현재 관측 길이에서 최소 폭·등분·구간 수 조건을 만족하는 후보가 없습니다.

@@ -1,0 +1,12 @@
+{
+ "version": "v3_avgnet",
+ "seed": 2,
+ "source_run": "outputs/run_v2_seed2_20261211_190111_017293",
+ "sets": "1-25,26-50",
+ "max_step": 200,
+ "window": 5,
+ "threshold": 0.5,
+ "louvain_seed": 42,
+ "gradient": "probe 묶음 평균 (입력 가중치 행만, exp.py 저장분)",
+ "note": "2026-12-12 사용자 결정: batch 평균 + 이른 구간"
+}
