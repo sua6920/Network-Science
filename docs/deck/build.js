@@ -222,11 +222,12 @@ takeaway(s, "→ a-1로: seed가 데이터 분할에만 있어 재현 불가, �
 // a-1: v2
 s = content("a-1. v2: 같은 seed면 비트 단위로 재현된다",
   "seed, cuda 자동 선택, 그림 KeyError만 고치고 저장 항목을 추가했습니다. 엣지 점수 함수는 바꾸지 않았습니다. 1위와 2위 평균 ARI 차이가 0.0003이라 선택이 불안정하다는 점이 다음 단계의 출발점입니다.");
-img(s, "outputs/run_v2_seed42_20261211_155144_914058/figures/steps0721-0725_update1_core.png", 0.5, 1.25, 7.6, 3.6, "v2 기준 네트워크");
-img(s, "outputs/run_v2_seed42_20261211_155144_914058/ari/update1_ari.png", 0.5, 4.85, 7.6, 1.35, "v2 인접 스냅샷 ARI");
-stat(s, 8.5, 1.35, 4.3, "{n7, n12, n17}", "v2 core · 기준 steps0721-0725 · 5개 커뮤니티 (14/13/11, 단독 n3·n30)");
-stat(s, 8.5, 2.95, 4.3, "0.0003", "평균 ARI 1위(0.1333)와 2위(0.1330)의 차이 → 선택이 불안정");
-card(s, 8.5, 4.5, 4.3, 1.55, "좋았던 점 · 의의", "같은 출발점·배치 순서를 공유하는 쌍대 비교가 가능해짐. v1과 core가 달라 seed 강건성 검증의 근거가 됨");
+img(s, "docs/figures/N1_v2_seed42_steps0721-0725_fa2.png", 0.4, 1.15, 5.9, 5.05, "v2 기준 네트워크 (ForceAtlas2)");
+stat(s, 6.6, 1.25, 3.3, "{n7, n12, n17}", "v2 core · 기준 steps0721-0725 · 커뮤니티 14/13/11 + 엣지 없는 n3·n30", C.accent1, 30);
+stat(s, 10.1, 1.25, 2.7, "0.0003", "평균 ARI 1위(0.1333)와 2위(0.1330)의 차이 → 선택 불안정", C.accent1, 30);
+img(s, "outputs/run_v2_seed42_20261211_155144_914058/ari/update1_ari.png", 6.6, 2.85, 6.2, 1.45, "v2 인접 스냅샷 ARI");
+txt(s, "인접 스냅샷 ARI (200장): 0–0.5에서 크게 흔들림 → 전체 분할은 계속 바뀜", { x: 6.6, y: 4.3, w: 6.2, h: 0.3, fontSize: 10.5, color: C.accent3 });
+card(s, 6.6, 4.65, 6.2, 1.45, "좋았던 점 · 의의", "같은 출발점·배치 순서를 공유하는 쌍대 비교가 가능해짐. v1과 core가 달라 seed 강건성 검증의 근거가 됨");
 takeaway(s, "→ a-2로: 재결합(returns)이 1장짜리 깜빡임도 세서 우연한 변동에 점수를 주는 것 아닌가?", 6.3);
 
 // a-1 supplement: modularity
@@ -349,13 +350,13 @@ takeaway(s, "규모: seed 5 × L 3 × 묶음 2 × 옵티마이저 2 = 60조합, 
 // d result 1
 s = content("d 결과 ①: 평균하면 네트워크는 안정, '한 장 고르기'는 불안정",
   "같은 창 분할 ARI는 평균 묶음 0.17–0.45, 단일 batch 0.04–0.24입니다. 그런데 기준 네트워크 한 장을 고르면 두 묶음이 다른 시점을 고르는 경우가 많아 ARI가 대부분 −0.02–0.25입니다. 예시는 seed 42, L=200입니다. 합의 분할은 조각나서 대안이 되지 못했습니다.");
-img(s, "outputs/v3_avgnet/seed42/avg01-25_L0200_analysis/steps0171-0175_avg01-25_core.png", 0.5, 1.3, 5.2, 3.0, "v3 A 묶음 기준 네트워크");
-img(s, "outputs/v3_avgnet/seed42/avg26-50_L0200_analysis/steps0056-0060_avg26-50_core.png", 5.9, 1.3, 3.6, 3.0, "v3 B 묶음 기준 네트워크");
-txt(s, "묶음 A: step 171–175, core {n4, n16}", { x: 0.5, y: 4.35, w: 5.2, h: 0.35, fontSize: 12, color: C.accent3, align: "center" });
-txt(s, "묶음 B: step 56–60, core {n17, n29}", { x: 5.9, y: 4.35, w: 3.6, h: 0.35, fontSize: 12, color: C.accent3, align: "center" });
-stat(s, 9.8, 1.3, 3.0, "0.17–0.45", "같은 창 분할 ARI, 평균 묶음 A vs B (단일 batch 0.04–0.24)");
-stat(s, 9.8, 2.85, 3.0, "−0.02–0.25", "기준 한 장의 분할 ARI (예외 seed 1 L=150: 0.55)", C.accent4, 30);
-card(s, 0.5, 4.8, 12.3, 1.2, "좋았던 점 · 의의", "평균 그래디언트로 측정 잡음을 줄이면 네트워크가 batch에 2–3배 안정해짐 → 그래디언트 네트워크 연구 전반에 쓸 수 있는 측정 지침");
+img(s, "docs/figures/N2_v3_setA_steps0171-0175_fa2.png", 0.4, 1.15, 4.75, 4.45, "v3 A 묶음 기준 네트워크 (ForceAtlas2)");
+img(s, "docs/figures/N3_v3_setB_steps0056-0060_fa2.png", 5.15, 1.15, 4.75, 4.45, "v3 B 묶음 기준 네트워크 (ForceAtlas2)");
+txt(s, "묶음 A (probe 1–25): step 171–175, core {n4, n16}", { x: 0.4, y: 5.65, w: 4.75, h: 0.35, fontSize: 11.5, color: C.accent3, align: "center" });
+txt(s, "묶음 B (probe 26–50): step 56–60, core {n17, n29}", { x: 5.15, y: 5.65, w: 4.75, h: 0.35, fontSize: 11.5, color: C.accent3, align: "center" });
+stat(s, 10.1, 1.25, 2.7, "0.17–0.45", "같은 창 분할 ARI, 평균 A vs B (단일 batch 0.04–0.24)", C.accent1, 28);
+stat(s, 10.1, 2.75, 2.7, "−0.02–0.25", "기준 한 장의 분할 ARI (예외 seed 1 L=150: 0.55)", C.accent4, 28);
+card(s, 10.1, 4.25, 2.7, 1.8, "좋았던 점 · 의의", "평균하면 네트워크가 batch에 2–3배 안정 → 측정 지침");
 takeaway(s, "사용자 판단: 규칙은 못 찾아도 '두 묶음을 따로 돌려 둘 다 잘 나오면 강건' → 각각 튜닝", 6.15);
 
 // d result 2
@@ -429,12 +430,12 @@ s = content("근거 지도: 결론마다 그림·코드·값",
   "모든 그림, 코드, 값 파일은 저장소 sua6920/network-science, 브랜치 claude/project-thread-i0nl3h와 PR 2에 있습니다. R1–R7은 기존 CSV·로그·그래프만 읽어 그린 요약 그림입니다. v1 그림은 git에 없어서 결론에 쓰지 않았습니다.");
 const rows = [
   ["결론", "그림", "코드", "값"],
-  ["C1–C2 지속 구조, core 유지", "fig1–3, fig5, 기준 네트워크", "run_metric_check.py, select_core.py", "run_metric_check_v2seed42.log"],
+  ["C1–C2 지속 구조, core 유지", "fig1–3, fig5, N1", "run_metric_check.py, select_core.py", "run_metric_check_v2seed42.log"],
   ["C3 엣지 → 다음 구간 h 공동변동", "fig4", "hypergrad_edge_compare.py", "hypergrad_edge_compare_*.log"],
   ["C4–C5 v2 이득 재현 안 됨, 천장", "R2, R1", "compare.py, summarize.py", "summary.csv, accuracy_by_step.csv"],
   ["C6 수준 특징 차이 없음", "R3", "q_reliability.py, community_feature_reliability.py", "q_reliability_v2.log, *_K25/K100.log"],
   ["C7 수렴속도도 우연", "R4", "convergence_speed.py", "logs_convergence_speed.txt"],
-  ["C8–C9 batch 잡음, 평균 효과", "R5, v3 core 그림", "batch_robustness.py, v3_set_agreement.py", "batch_robustness.log, v3_set_agreement.log"],
+  ["C8–C9 batch 잡음, 평균 효과", "R5, N2, N3", "batch_robustness.py, v3_set_agreement.py", "batch_robustness.log, v3_set_agreement.log"],
   ["C10 튜닝 network ≈ random", "R6", "tune.py, summarize_v3_tune.py", "v3_tune_summary.csv, v3_tune_by_arm.csv"],
   ["C11 기준 분할 Q (0.43–0.56 출처)", "R7", "modularity_check.py", "modularity_check.csv, .log"],
 ];
