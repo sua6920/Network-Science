@@ -7,7 +7,7 @@
 | 파일 | 내용 |
 |---|---|
 | `docs/final/report_ko.pdf` | 보고서 (한국어, 본문 7쪽 + 부록). 원본 `report_ko.md` |
-| `docs/final/presentation.pdf`, `presentation.pptx` | 발표 자료 (본편 27장 + 부록 3장, 12분, 발표자 노트에 시간 배분) |
+| `docs/final/presentation.pdf`, `presentation.pptx` | 발표 자료 (본편 26장 + 부록 3장, 12분, 발표자 노트에 시간 배분) |
 | `docs/final/user_interaction_log.md` | 저자의 모든 질문·검증·로직 제안·로직 선택 기록 (AI 역할의 근거) |
 | `step_probe/` | 학습·그래디언트 관측·네트워크 생성·core 선정 코드 (v1 원본 + v2 저장 추가) |
 | `experiments/` | 학습률 비교 실험(v2), 평균 네트워크·튜닝(v3), 층×네트워크 실험 코드와 결과 CSV |
@@ -30,7 +30,7 @@ zip에 넣지 않은 대용량 값(재생성 가능, 또는 LFS에서 받기):
 - `pip install numpy pandas scipy scikit-learn networkx matplotlib`
 - 그림 N1–N3의 ForceAtlas2는 networkx 3.4 이상의 `nx.forceatlas2_layout`을 쓴다.
 - 보고서 PDF 재생성: pandoc + Node.js Playwright (`docs/final/report_style.css`, `report_topdf.js`)
-- 발표 재생성: Node.js `pptxgenjs` (`docs/deck/build_final.js`) + `python-pptx` (`docs/deck/copy_user_slides.py`, 저자가 직접 만든 슬라이드를 원본 그대로 복사)
+- 발표 재생성: 저자가 직접 고친 덱 `docs/deck/user_edit_20261213.pptx`(1–15장, 부록)에 `docs/deck/build_restyle.js`(pptxgenjs)로 만든 16–26장을 `docs/deck/merge_restyle.py`(python-pptx)로 넣음. 이전 단계: `build_final.js` + `copy_user_slides.py`
 
 ## 3. 재현 순서 (저장소 루트에서)
 
