@@ -34,3 +34,12 @@
 ## 산출물
 - 코드: experiments/v3_avg_network.py, run_v3_select.sh, tune.py, run_v3_tune.sh, summarize_v3_tune.py; analysis/v3_set_agreement.py, v3_consensus_check.py, batch_robustness.py, convergence_speed.py
 - 값: outputs/v3_avgnet/seed*/ (networks, avg*_analysis, tune/L*/net*/*.json)
+
+## 추가 실험: 층 + 네트워크 세분 (2026-12-13, SGD)
+- 질문: 층별 3그룹이 SGD에서만 효과가 있었음 → 각 층을 네트워크 커뮤니티로 다시 나누면 층 이상의 정보가 더해지는가.
+- 조건: layernet(층 × 커뮤니티 교차, 그룹 최대 12개) vs layerrand×10(각 층 안에서 커뮤니티 라벨만 섞음 → 그룹 수·크기 동일), 같은 튜닝 규칙. seed 5 × L 3 × 묶음 2 = 30 조합, 330회, 실패 0.
+- 결과 (experiments/results/v3_layernet_summary.csv, v3_layernet_summary_stdout.txt):
+  - 층×네트워크의 층×무작위 대비 백분위 **0.51** (우연 0.5, 표준오차 ≈0.05). 묶음별 0.43–0.59, L별 0.39–0.60, seed별 0.38–0.73.
+  - 손실면적비(단일 lr 튜닝 = 1): 층×네트워크 0.986, 층×무작위 중앙 0.983, 층 3그룹 0.985 → 세분해도 층 3그룹보다 나아지지 않음 (18/30에서만 우세).
+- 해석: 학습률 관점에서 쓸모 있는 구조는 층 구분뿐이며, 평균 그래디언트 네트워크는 층 위에 추가 정보를 주지 않음.
+- 코드: experiments/tune.py (layernet, layerrandNN), run_v3_layernet.sh, summarize_v3_layernet.py

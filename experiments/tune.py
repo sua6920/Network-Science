@@ -9,6 +9,7 @@
     - layer: 층별 3그룹 (흔한 기준선)
     - random00..: network와 같은 그룹 크기의 무작위 분할 (같은 튜닝 예산)
     - r2: network 분할 + 기존 R2 배수(튜닝 없음, 전역 최선 학습률 위에)
+ - layernet: 층 × 커뮤니티 교차 세분 / layerrandNN: 층 안에서 라벨을 섞은 같은 크기 무작위 세분 (2026-12-13 사용자 승인)
  - default: 튜닝 없음 (Adam 0.001, SGD 0.1) — 적응형 기본값 기준선
  3) 최종 평가: 튜닝된 설정으로 FINAL_STEPS 학습, 배치 순서 r=0,1,2, 평가 세트에서 20 step마다 NLL·정확도.
 세트 (데이터 분할은 v2와 동일):
@@ -70,7 +71,7 @@ pj = json.loads(Path(part_path).read_text()); net_lab = {n: int(c) for n, c in (
 
 def groups_of(lab):
     g = {}
-    for n in nodes: g.setdefault(lab[n], []).append(n)
+    for n in nodes: g.setdefault(lab[n], []).append(n)  # 라벨은 int 또는 (층, 커뮤니티)
     return sorted(g.values(), key=lambda m: (-len(m), m))
 
 if a.grouping in ("network", "r2"):
@@ -80,6 +81,14 @@ elif a.grouping == "layer":
 elif a.grouping.startswith("random"):
     k = int(a.grouping[6:]); rng = np.random.default_rng(SEED * 1000 + 7 + k)
     groups = groups_of(dict(zip(nodes, rng.permutation([net_lab[n] for n in nodes]).tolist())))
+elif a.grouping == "layernet":  # 층 × 네트워크 커뮤니티 교차 (각 층을 커뮤니티로 세분)
+    groups = groups_of({n: (where[n][0], net_lab[n]) for n in nodes})
+elif a.grouping.startswith("layerrand"):  # 층 안에서만 커뮤니티 라벨을 섞음 → 층별 그룹 크기 구성 동일한 무작위 세분
+    k = int(a.grouping[9:]); rng = np.random.default_rng(SEED * 1000 + 500 + k); lab = {}
+    for l in ("layer1", "layer2", "layer3"):
+        ms = [n for n in nodes if where[n][0] == l]
+        for n, c in zip(ms, rng.permutation([net_lab[n] for n in ms]).tolist()): lab[n] = (l, c)
+    groups = groups_of(lab)
 elif a.grouping in ("single", "default"):
     groups = [nodes]
 else:
