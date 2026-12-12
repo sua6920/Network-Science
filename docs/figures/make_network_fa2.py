@@ -37,6 +37,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 p = argparse.ArgumentParser()
 p.add_argument("--grad-dir", type=Path, required=True)
+p.add_argument("--core-community-only", action="store_true",
+               help="v2 기준 네트워크에서 core가 속한 커뮤니티만 따로 그림 (N1c)")
 a = p.parse_args()
 
 RUN = ROOT / "outputs/run_v2_seed42_20261211_155144_914058"
@@ -76,6 +78,8 @@ def window_history(first, lo, hi):
 
 
 summary = []
+if a.core_community_only:
+    JOBS = JOBS[:1]
 for fname, title, first, (lo, hi), selp in JOBS:
     sel = json.loads(selp.read_text())
     saved = nx.read_graphml(ROOT / sel["reference"])
@@ -108,6 +112,16 @@ for fname, title, first, (lo, hi), selp in JOBS:
     ncol = {n: col.get(lab[n], "#bbbbbb") for n in nodes}
     Q = nx.community.modularity(G, list(map(set, comms.values())), weight="weight")
 
+    if a.core_community_only:  # core가 속한 커뮤니티의 유도 부분그래프만 남김
+        cc = lab[sel["core"][0]]
+        members = [n for n in nodes if lab[n] == cc]
+        Gfull = G
+        G = G.subgraph(members).copy()
+        nodes = members
+        Qfull = Q
+        out_deg = {n: sum(1 for v in Gfull[n] if lab[v] != cc) for n in members}
+        fname = fname.replace("_fa2.png", "_core_community_fa2.png")
+        title = title + f" · core community only ({len(members)} of 40 neurons)"
     # ---- ForceAtlas2 배치
     H = G.subgraph([n for n in nodes if G.degree(n) > 0])
     pos = nx.forceatlas2_layout(H, weight="weight", seed=42, max_iter=3000, gravity=1.0, scaling_ratio=30.0,
@@ -144,7 +158,15 @@ for fname, title, first, (lo, hi), selp in JOBS:
     ax.set_aspect("equal"); ax.axis("off")
     sizes = ", ".join(str(len(comms[c])) for c in big)
     single = sorted([comms[c][0] for c in comms if len(comms[c]) == 1], key=lambda n: int(n[1:]))
-    ax.set_title(f"{title}\nForceAtlas2 (weight = edge score) · {G.number_of_edges()} edges (score > 0.5) · "
+    if a.core_community_only:
+        dens = nx.density(G); stren = {n: G.degree(n, weight="weight") for n in nodes}
+        top = sorted(nodes, key=lambda n: -stren[n])[:3]
+        ax.set_title(f"{title}\nForceAtlas2 (weight = edge score) · {G.number_of_edges()} internal edges · density {dens:.2f} · "
+                     f"edges leaving the community {sum(out_deg.values())} · full-graph Q = {Qfull:.3f}\n"
+                     f"core {{{', '.join(sorted(core, key=lambda n: int(n[1:])))}}} · highest internal strength: "
+                     + ", ".join(f"{n} {stren[n]:.1f}" for n in top), fontsize=8.5)
+    else:
+        ax.set_title(f"{title}\nForceAtlas2 (weight = edge score) · {G.number_of_edges()} edges (score > 0.5) · "
                  f"communities {sizes}" + (f" + singletons {', '.join(single)}" if single else "") +
                  f" · Q = {Q:.3f} · core {{{', '.join(sorted(core, key=lambda n: int(n[1:])))}}}", fontsize=8.5)
     h = [Line2D([], [], marker=SHAPE[L], ls="", color="#666666", markersize=8, label=LAYER_NAME[L]) for L in range(3)]
