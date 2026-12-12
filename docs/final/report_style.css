@@ -1,0 +1,21 @@
+@page{size:A4;margin:15mm 15mm 15mm 15mm}
+body{font-family:"Malgun Gothic","Noto Sans CJK KR","WenQuanYi Zen Hei",sans-serif;font-size:9.6pt;line-height:1.5;color:#1a1f2b;margin:0}
+header#title-block-header{display:none}
+.titleblock{text-align:center;margin-bottom:8px}
+.ttl{font-size:17pt;font-weight:bold;color:#16324F}.sub{font-size:11pt;color:#0E7C86;margin:3px 0}.auth{font-size:9.5pt;color:#333}
+.abstract{background:#f3f6f8;border:1px solid #d5dde5;padding:6px 10px;font-size:9pt;margin:6px 0 4px}
+.abstract p{margin:0}
+h1{font-size:15pt;color:#16324F}
+h2{font-size:12.5pt;color:#16324F;border-bottom:1px solid #ccd;padding-bottom:2px;margin:12px 0 5px}
+h3{font-size:10.5pt;color:#0E7C86;margin:9px 0 3px}
+p{margin:3px 0 5px} ul,ol{margin:3px 0 5px;padding-left:20px} li{margin:1px 0}
+table{border-collapse:collapse;width:100%;font-size:8.2pt;margin:4px 0 6px;page-break-inside:avoid}
+th,td{border:1px solid #cfd6de;padding:2px 4px;vertical-align:top} th{background:#16324F;color:#fff} tr:nth-child(even) td{background:#f3f6f8}
+figure{margin:4px 0 6px;page-break-inside:avoid}
+figure img{width:100%;display:block}
+figcaption,.cap{font-size:7.6pt;line-height:1.35;color:#444;margin-top:2px}
+.figrow{display:flex;gap:10px;align-items:flex-start;page-break-inside:avoid}
+.w40{width:40%}.w45{width:45%}.w50{width:50%}.w55{width:55%}.w60{width:60%}.w100{width:100%}
+.figrow figure{margin:2px 0}
+.pagebreak{page-break-before:always}
+code{font-size:8pt;background:#f1f3f5;padding:0 2px}
