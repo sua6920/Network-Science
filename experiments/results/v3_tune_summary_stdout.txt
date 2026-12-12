@@ -83,11 +83,13 @@ SGD 단일 / Adam 단일 auc: 평균 1.0862
   adam random  : 평균 0.8969, 1 미만 295/300
   adam single  : 평균 0.8890, 1 미만 29/30
   sgd  layer   : 평균 0.9487, 1 미만 26/30
+  sgd  layernet: 평균 0.9503, 1 미만 26/30
+  sgd  layerrand: 평균 0.9485, 1 미만 283/300
   sgd  network : 평균 0.9657, 1 미만 28/30
   sgd  random  : 평균 0.9639, 1 미만 247/300
   sgd  single  : 평균 0.9639, 1 미만 23/30
   Adam 기본값 최종 test 정확도 평균 0.9016
-  최종 test 정확도 평균: adam/default 0.9016, adam/layer 0.9045, adam/network 0.9021, adam/random 0.9028, adam/single 0.9025, sgd/default 0.9026, sgd/layer 0.9019, sgd/network 0.9033, sgd/random 0.9037, sgd/single 0.9032
+  최종 test 정확도 평균: adam/default 0.9016, adam/layer 0.9045, adam/network 0.9021, adam/random 0.9028, adam/single 0.9025, sgd/default 0.9026, sgd/layer 0.9019, sgd/layernet 0.9036, sgd/layerrand 0.9033, sgd/network 0.9033, sgd/random 0.9037, sgd/single 0.9032
 
 == seed별 network 백분위 (adam | sgd) ==
   seed 0: adam 0.40 | sgd 0.45
