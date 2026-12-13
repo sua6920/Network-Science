@@ -364,6 +364,39 @@ four(s5, [
    "→ **학습률을 정할 네트워크 구조는 찾지 못했다.** 쓸모 있던 구조는 층(크기 수준)뿐. 범위: MNIST MLP, SGD 튜닝, 현 엣지 정의·기준 한 장 선정."],
 ], 0.6, 3.82, 12.2, [0.42, 1.38, 0.5, 0.8], 12);
 
+// ---------- 결론 (2026-12-13 재작성: 이 한 장만 봐도 a→e 흐름이 보이도록) ----------
+sec("결론");
+let s6 = slide("결론: 구조는 있지만, 학습률을 나눌 구조는 찾지 못했다", null,
+`[발표] (11:40) 지금까지의 흐름을 한 장으로 정리하겠습니다.
+a. 먼저 그래디언트 공동변동 네트워크에 구조가 있는지 봤습니다. 있습니다. 기준 분할 66개 모두 차수를 유지한 무작위 재배선보다 모듈러리티가 높았고, 엣지 그룹은 '자주'가 아니라 '길게' 함께 움직였으며(N₃ 228쌍 vs 우연 39), 다음 구간에도 함께 움직였습니다(0.218 vs 0.10).
+b. 그래서 그 커뮤니티로 학습률을 나눠 봤습니다. 무작위로 나눈 것과 구별되지 않았고, seed 42에서 보였던 95%는 다른 seed에서 재현되지 않았습니다.
+c. 왜 안 되는지 두 가지를 확인했습니다. 커뮤니티끼리 학습률과 관련된 성질이 다르지 않았고, 30장 probe 하나로 잰 구조는 측정 batch마다 달랐습니다.
+d. 그래서 750장을 평균해 측정을 안정시키고, 규칙 대신 학습률을 직접 튜닝했습니다. 구조 일치도는 2–3배 좋아졌지만 학습률에 쓸 기준 한 장은 묶음마다 달랐고, 튜닝해도 네트워크 분할은 무작위와 같았습니다. 효과가 있었던 건 층 3그룹뿐이었습니다.
+e. 마지막으로 층 안을 커뮤니티로 더 나눠 봤지만 층 안 무작위 세분과 같았습니다.
+정리하면, 구조는 있다(RQ1 예). 그러나 이 설정에서 학습률을 나눌 네트워크 구조와 배정 방식은 찾지 못했다(RQ2 아니오). 측정은 평균하면 부분적으로 안정된다(RQ3). 남긴 것은 그래디언트 네트워크를 무작위 모델로 검증하는 틀과, 신뢰할 수 있는 음성 결과입니다.`);
+const FLOW = [
+  ["a", "구조가 있나?", "**있다.** 기준 분할 66/66이 무작위 재배선보다 모듈러리티 높음. 엣지 그룹은 '길게' 함께(N₃ 228 vs 우연 39), 다음 구간에도 함께 움직임(0.218 vs 0.10).", "RQ1 예"],
+  ["b", "그 커뮤니티로 학습률을 나누면?", "**무작위 분할과 같다.** 백분위 0.48–0.55. seed 42의 '95%'는 재현 안 됨.", "RQ2 아니오"],
+  ["c", "왜 안 되나?", "① 커뮤니티끼리 학습률 관련 성질 **차이 없음**(30칸 중 3칸). ② 30장 probe로 잰 구조는 **batch마다 다름**(ARI 0.03–0.19).", "RQ3 아니오"],
+  ["d", "측정을 평균하고(750장) 학습률을 직접 튜닝하면?", "구조 일치도는 2–3배(ARI 0.17–0.45)지만 **기준 한 장은 묶음마다 다름**. 튜닝해도 **network ≈ random**(Adam 0.56 · SGD 0.48). **층 3그룹만** SGD 1.5% 개선.", "RQ3 부분적"],
+  ["e", "층 위에 네트워크가 정보를 더하나?", "**아니다.** 층×커뮤니티 = 층×무작위(백분위 0.51).", "RQ2 아니오"],
+];
+const RH = 0.86; let yy = 1.2;
+FLOW.forEach(([k, q, a, rq]) => {
+  s6.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: yy, w: 12.33, h: RH - 0.1, fill: { color: C.background2 }, line: { type: "none" }, rectRadius: 0.08 });
+  s6.addShape(pres.shapes.OVAL, { x: 0.65, y: yy + (RH - 0.1 - 0.46) / 2, w: 0.46, h: 0.46, fill: { color: NAVY }, line: { type: "none" } });
+  txt(s6, k, { x: 0.65, y: yy + (RH - 0.1 - 0.46) / 2, w: 0.46, h: 0.46, fontSize: 15, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
+  txt(s6, q, { x: 1.3, y: yy, w: 3.2, h: RH - 0.1, fontSize: 13, bold: true, color: NAVY, valign: "middle" });
+  txt(s6, rich([a]), { x: 4.6, y: yy, w: 6.75, h: RH - 0.1, fontSize: 12, color: C.text1, valign: "middle" });
+  s6.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 11.5, y: yy + (RH - 0.1 - 0.34) / 2, w: 1.2, h: 0.34, fill: { color: C.accent3 }, line: { type: "none" }, rectRadius: 0.17 });
+  txt(s6, rq, { x: 11.5, y: yy + (RH - 0.1 - 0.34) / 2, w: 1.2, h: 0.34, fontSize: 11, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
+  yy += RH;
+});
+s6.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: yy + 0.08, w: 12.33, h: 0.92, fill: { color: NAVY }, line: { type: "none" }, rectRadius: 0.08 });
+txt(s6, rich(["**답**: 그래디언트 공동변동 네트워크에 **구조는 있다**. 그러나 이 설정(MNIST MLP)에서 **학습률을 나눌 네트워크 구조와 배정 방식은 찾지 못했다**. 쓸모 있던 구조는 층(그래디언트 크기 수준)뿐.",
+                 "남긴 것: 그래디언트 네트워크를 무작위 모델로 검증하는 틀, 신뢰할 수 있는 음성 결과."]),
+  { x: 0.75, y: yy + 0.08, w: 11.9, h: 0.92, fontSize: 12.5, color: "FFFFFF", valign: "middle" });
+
 (async () => {
   const out = process.argv[2] || "/tmp/v3/cde_raw.pptx";
   await pres.writeFile({ fileName: out });
