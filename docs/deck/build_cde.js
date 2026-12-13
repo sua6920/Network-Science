@@ -1,0 +1,335 @@
+const pptxgen = require("pptxgenjs");
+const { applyTheme } = require("/root/.claude/skills/synced/18601906-a03b-4afe-8788-a4a8425f1dde_5a3faacd-ca7b-4221-84ce-573f3891a240/pptx/scripts/apply_theme.js");
+const fs = require("fs");
+// PNG width/height from the IHDR header, so the script needs no size cache
+const SZ = new Proxy({}, { get: (_, rel) => { const b = fs.readFileSync(R + rel); return [b.readUInt32BE(16), b.readUInt32BE(20)]; } });
+const R = "/home/user/network-science/";
+
+const THEME = {
+  name: "Gradient Network",
+  headFontFace: "Malgun Gothic",
+  bodyFontFace: "Malgun Gothic",
+  colors: {
+    dk1: "1A1F2B", lt1: "FFFFFF", dk2: "16324F", lt2: "EEF2F5",
+    accent1: "0E7C86", accent2: "E39B2D", accent3: "8C96A3", accent4: "C2533F",
+    accent5: "4C8C5A", accent6: "6B5B95", hlink: "0E7C86", folHlink: "6B5B95",
+  },
+};
+const HEX = THEME.colors;
+
+const pres = new pptxgen();
+pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
+pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+pres.title = "그래디언트 공동변동 네트워크로 학습률 공유 단위를 정할 수 있는가";
+pres.author = "전수아";
+const C = pres.SchemeColor;
+const W = 13.333, H = 7.5;
+const FOOT = "그래디언트 네트워크 학습률 연구 · 전수아";
+
+pres.defineSlideMaster({
+  title: "TITLE", background: { color: C.text2 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.2, w: 11.7, h: 1.8, fontSize: 38, bold: true, color: C.background1, valign: "bottom", align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.2, w: 11.7, h: 1.6, fontSize: 18, color: C.background2, valign: "top" }, text: "" } },
+  ],
+});
+pres.defineSlideMaster({
+  title: "SECTION", background: { color: C.text2 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.6, w: 11.7, h: 1.2, fontSize: 40, bold: true, color: C.background1, align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.9, w: 11.7, h: 1.2, fontSize: 18, color: C.background2 }, text: "" } },
+  ],
+  slideNumber: { x: 12.3, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: C.background2 },
+});
+pres.defineSlideMaster({
+  title: "CONTENT", background: { color: C.background1 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.3, w: 12.3, h: 0.85, fontSize: 28, bold: true, color: C.text2, valign: "middle", align: "left" }, text: "" } },
+    { text: { text: FOOT, options: { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.accent3 } } },
+  ],
+  slideNumber: { x: 12.3, y: 7.05, w: 0.6, h: 0.3, fontSize: 10, color: C.accent3 },
+});
+
+let section = "";
+function sec(title) { section = title; pres.addSection({ title }); }
+function content(title, notes) {
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+  s.addText(title, { placeholder: "title" });
+  if (notes) s.addNotes(notes);
+  return s;
+}
+function img(s, rel, x, y, w, h, name) {
+  const [pw, ph] = SZ[rel]; const r = pw / ph;
+  let iw = w, ih = w / r; if (ih > h) { ih = h; iw = h * r; }
+  s.addImage({ path: R + rel, x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih, altText: name, objectName: name });
+}
+function txt(s, text, o) { s.addText(text, Object.assign({ isTextBox: true, fontSize: 14, color: C.text1, valign: "top", margin: 0.05 }, o)); }
+function bullets(s, items, o) {
+  txt(s, items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1, paraSpaceAfter: 6 } })), o);
+}
+function card(s, x, y, w, h, head, body, fill, headColor, name, bodyColor, bodySize) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill || C.background2 }, line: { type: "none" }, rectRadius: 0.08, objectName: name });
+  txt(s, head, { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.45, fontSize: 15, bold: true, color: headColor || C.text2 });
+  txt(s, body, { x: x + 0.15, y: y + 0.55, w: w - 0.3, h: h - 0.65, fontSize: bodySize || 13.5, color: bodyColor || headColor || C.text1 });
+}
+function stat(s, x, y, w, big, label, color, size) {
+  txt(s, big, { x, y, w, h: 0.9, fontSize: size || 40, bold: true, color: color || C.accent1 });
+  txt(s, label, { x, y: y + 0.9, w, h: 0.6, fontSize: 12, color: C.accent3 });
+}
+function takeaway(s, text, y) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: y || 6.15, w: 12.3, h: 0.75, fill: { color: C.text2 }, line: { type: "none" }, rectRadius: 0.08, objectName: "takeaway" });
+  txt(s, text, { x: 0.7, y: (y || 6.15) + 0.08, w: 11.9, h: 0.6, fontSize: 15, color: C.background1, bold: true, valign: "middle" });
+}
+function chip(s, x, y, label, color) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 0.75, h: 0.38, fill: { color }, line: { type: "none" }, rectRadius: 0.19 });
+  txt(s, label, { x, y, w: 0.75, h: 0.38, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+}
+
+// ---------------- 1. Title ----------------
+sec("도입");
+
+// ---------- new helpers for the final deck ----------
+function term(s, text) { // small term note bottom-right (user guideline, slide 7 note)
+  txt(s, text, { x: 6.2, y: 6.5, w: 6.6, h: 0.5, fontSize: 10, italic: true, color: C.accent3, align: "right", valign: "bottom" });
+}
+function rqTag(s, label) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 10.9, y: 0.42, w: 1.9, h: 0.42, fill: { color: C.accent2 }, line: { type: "none" }, rectRadius: 0.21, objectName: "rqtag" });
+  txt(s, label, { x: 10.9, y: 0.42, w: 1.9, h: 0.42, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+}
+function cap(s, text, x, y, w, h) { txt(s, text, { x, y, w, h: h || 0.5, fontSize: 10.5, color: "5A6270", italic: false }); }
+const LBL = ["왜", "무엇을", "결과", "의의"];
+const LBLC = [C.accent3, C.accent1, C.text2, C.accent2];
+function steps4(s, items, x, y, w, rowH, fs) { // vertical rows with label chips
+  items.forEach((t, i) => {
+    const yy = y + i * rowH;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: yy + 0.05, w: 0.95, h: 0.36, fill: { color: LBLC[i] }, line: { type: "none" }, rectRadius: 0.18 });
+    txt(s, LBL[i], { x, y: yy + 0.05, w: 0.95, h: 0.36, fontSize: 12, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+    txt(s, t, { x: x + 1.05, y: yy, w: w - 1.05, h: rowH - 0.05, fontSize: fs || 13, color: C.text1 });
+  });
+}
+function strip4(s, items, y, h) { // horizontal 4 cards for wide-figure slides
+  const w = 2.95;
+  items.forEach((t, i) => {
+    const x = 0.5 + i * (w + 0.167);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: C.background2 }, line: { type: "none" }, rectRadius: 0.06 });
+    txt(s, LBL[i], { x: x + 0.12, y: y + 0.05, w: w - 0.24, h: 0.3, fontSize: 12, bold: true, color: LBLC[i] });
+    txt(s, t, { x: x + 0.12, y: y + 0.33, w: w - 0.24, h: h - 0.38, fontSize: 11.5, color: C.text1 });
+  });
+}
+function sideSlide(title, rq, rows, fig, caption, take, termText, notes) {
+  const s = content(title, notes); if (rq) rqTag(s, rq);
+  steps4(s, rows, 0.5, 1.35, 5.0, 1.08);
+  img(s, fig, 5.8, 1.3, 7.0, 3.95, title);
+  cap(s, caption, 5.8, 5.28, 7.0, 0.55);
+  if (take) takeaway(s, take, 5.88);
+  if (termText) term(s, termText);
+  return s;
+}
+function wideSlide(title, rq, rows, fig, caption, take, termText, notes, figH) {
+  const s = content(title, notes); if (rq) rqTag(s, rq);
+  const fh = figH || 2.95;
+  img(s, fig, 0.5, 1.25, 12.3, fh, title);
+  cap(s, caption, 0.5, 1.25 + fh + 0.03, 12.3, 0.5);
+  strip4(s, rows, 1.25 + fh + 0.55, 5.82 - (1.25 + fh + 0.55));
+  if (take) takeaway(s, take, 5.9);
+  if (termText) term(s, termText);
+  return s;
+}
+const userSlide = (title, notes) => content(title, notes); // filled later by copy_user_slides.py
+const NAVY = "002060";
+function rich(lines, base) { // "**bold**" markup, "- " = dash list item
+  const runs = [];
+  lines.forEach((line, li) => {
+    const dash = line.startsWith("- ");
+    const body = dash ? "- " + line.slice(2) : line; // literal dash: pptxgenjs splits a bulleted paragraph at every run
+    const parts = body.split("**");
+    parts.forEach((p, pi) => {
+      if (!p && pi !== parts.length - 1) return;
+      const o = Object.assign({ bold: pi % 2 === 1 }, base || {});
+      if (pi === parts.length - 1 && li < lines.length - 1) o.breakLine = true;
+      runs.push({ text: p, options: o });
+    });
+  });
+  return runs;
+}
+function pill(s, x, y, label) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 0.95, h: 0.36, fill: { color: C.accent3 }, line: { type: "none" }, rectRadius: 0.18 });
+  txt(s, label, { x, y, w: 0.95, h: 0.36, fontSize: 12, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+}
+function rows(s, items, x, y, w, hs, fs) { // items: [label, [lines]]; hs: row heights
+  let yy = y;
+  items.forEach(([lab, lines], i) => {
+    pill(s, x, yy, lab);
+    txt(s, rich(lines), { x: x + 1.1, y: yy - 0.02, w: w - 1.1, h: hs[i], fontSize: fs || 13, color: C.text1, paraSpaceAfter: 2 });
+    yy += hs[i];
+  });
+}
+function bridge(s, lines, y) { // author's slide-15 style: centered bold navy question
+  txt(s, lines.join("\n"), { x: 0.5, y, w: 12.3, h: 0.7, fontSize: 15, bold: true, color: NAVY, align: "center", valign: "middle" });
+}
+// wide figure on top, caption, rows below
+function topFig(title, rq, fig, caption, items, hs, termText, notes, figH) {
+  const s = content(title, notes); if (rq) rqTag(s, rq);
+  const fh = figH || 2.7;
+  img(s, fig, 0.5, 1.2, 12.3, fh, title);
+  cap(s, caption, 0.9, 1.2 + fh + 0.02, 11.5, 0.5);
+  rows(s, items, 0.6, 1.2 + fh + 0.68, 12.1, hs);
+  if (termText) term(s, termText);
+  return s;
+}
+
+
+// ======================================================================
+// c, d, e rebuilt in the author's a/b style (2026-12-13):
+// gray pills 의도 / 방법 / 방법의 이유 / 결론, plain text with bold key phrases,
+// large figures with small gray captions. Notes hold detailed figure descriptions.
+// Output = 5 slides that merge_cde.py puts in place of the author's slides 20–24.
+// ======================================================================
+const LAB = ["의도", "방법", "방법의 이유", "결론"];
+function pill2(s, x, y, label) {
+  const w = label.length > 3 ? 1.3 : 0.95;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.34, fill: { color: C.accent3 }, line: { type: "none" }, rectRadius: 0.17 });
+  txt(s, label, { x, y, w, h: 0.34, fontSize: 11.5, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+}
+function four(s, items, x, y, w, hs, fs) {
+  let yy = y;
+  items.forEach((lines, i) => {
+    pill2(s, x, yy + 0.02, LAB[i]);
+    txt(s, rich(lines), { x: x + 1.45, y: yy - 0.02, w: w - 1.45, h: hs[i], fontSize: fs || 12.5, color: C.text1, paraSpaceAfter: 2 });
+    yy += hs[i];
+  });
+}
+function slide(title, rq, notes) { const s = content(title, notes); if (rq) rqTag(s, rq); return s; }
+
+sec("c–e. 원인 진단과 재검증");
+// ---------- c-1 ----------
+let s1 = slide("c-1. 커뮤니티끼리 학습률 관련 성질이 다르지 않다", "RQ2 효용",
+`[발표] (9:10) b에서 학습률을 커뮤니티별로 나눠도 효과가 없었습니다. 왜 그런지 먼저 봤습니다. 커뮤니티마다 다른 학습률을 주려면, 학습률을 정할 근거가 커뮤니티마다 달라야 합니다. 그런데 후보 특징 여섯 개 모두 커뮤니티끼리 무작위 그룹 이상으로 다르지 않았고, 지표를 수렴속도로 바꿔도 우연 수준이었습니다. 원인은 두 가지 중 하나입니다. 규칙이 틀렸거나, 커뮤니티 자체가 측정할 때마다 흔들리거나. 규칙을 고치기 전에 커뮤니티가 믿을 만한지부터 확인했습니다.
+
+[왼쪽 그림 R3 상세]
+- 무엇: 커뮤니티 간 차이가 무작위 그룹보다 큰지 본 순열검정 p값 히트맵.
+- x축: seed 42, 0, 1, 2, 3 (각 seed의 v2 모델과 기준 분할, 커뮤니티 2–3개).
+- y축: 학습률 후보 특징 6개. q-bar = 커뮤니티 평균 방향 유지도(R2가 실제로 쓴 값), trend = 그래디언트 크기 s의 기울기, osc = Δs의 lag-1 자기상관(진동), vol = std(Δs)/평균 s(변동성), turn = log(1−q)(방향 변화율), bb curvature = 곡률 추정 λ = Σu·Δg / Σ‖u‖²(최적 학습률은 1/λ에 비례).
+- 관측: step 976–1000(K = 25), probe 1–50.
+- 칸 값: 커뮤니티 평균들의 분산을, 같은 크기 무작위 그룹 1,000번의 분산과 비교한 p. 작을수록(초록) 커뮤니티끼리 진짜로 다름. 굵은 글씨 = p < 0.05.
+- 결과: 30칸 중 p < 0.05는 3칸(seed 3 q̄ 0.01, seed 3 vol 0.02, seed 0 bb 0.05). 30번 시험하면 우연히 약 1.5개는 나오는 수준. 여러 seed에서 일관되게 초록인 행 없음. q̄는 seed 0–2에서 0.86–0.94. seed 42의 q̄ 칸은 해당 분석에서 시험하지 않음(n/a).
+
+[오른쪽 그림 R4 상세]
+- 무엇: 새 학습 없이 b 실험(R2 규칙)의 평가 정확도 곡선을 다시 읽어, 목표 정확도에 처음 도달한 step을 비교.
+- x축: 관측 길이 L = 100, 200, 500, 1000 (L+1 step부터 분기).
+- y축: core 분할이 무작위 분할 20개보다 먼저 도달한 비율. 0.5 = 우연(점선).
+- 선: 목표 정확도 0.85(파랑), 0.88(주황), 0.90(초록). 결과 보기 전에 고정. 분기 시점에 이미 넘은 목표는 제외해서 일부 점이 없음.
+- 평가 세트: probe 51–100 + 시험 세트(2,500장), 20 step 간격, batch 순서 3개 평균, seed 5개 평균.
+- 결과: 0.24–0.64로 0.5 근처에서 오르내림. 더 빨리 수렴하지도 않음.`);
+img(s1, "docs/figures/R3_community_feature_reliability.png", 0.5, 1.15, 5.9, 2.55, "R3");
+img(s1, "docs/figures/R4_convergence_speed.png", 6.75, 1.15, 6.1, 2.55, "R4");
+cap(s1, "왼쪽. x: seed, y: 후보 특징 6개, 칸 = 커뮤니티 vs 무작위 그룹 순열 p (초록 = 차이 있음). 비교: 대부분 차이 없음.", 0.5, 3.72, 5.9, 0.45);
+cap(s1, "오른쪽. x: 관측 길이 L, y: core가 무작위보다 목표 정확도에 먼저 도달한 비율, 점선 0.5 = 우연. 비교: 0.24–0.64.", 6.75, 3.72, 6.1, 0.45);
+four(s1, [
+  ["**b에서 학습률 효과가 없었던 이유는?** 커뮤니티가 학습률을 다르게 줄 만큼 서로 다른가?"],
+  ["커뮤니티별 학습률 후보 특징 6개를 **같은 크기 무작위 그룹과 비교**(순열 1,000회). 평가 지표를 **수렴속도**로 바꿔 재분석."],
+  ["학습률을 나누려면 그 근거가 **커뮤니티마다 달라야** 한다. 끝 손실이 같아도 **더 빨리** 도달할 수는 있다(사용자 제안)."],
+  ["30칸 중 유의 3칸, 일관된 특징 없음. 수렴속도도 **우연**. → 원인은 **규칙**이거나 **커뮤니티 자체의 흔들림**. 커뮤니티부터 점검."],
+], 0.6, 4.25, 12.2, [0.6, 0.6, 0.6, 0.75]);
+term(s1, "q̄: 커뮤니티 평균 방향 유지도 · 순열 p: 무작위 그룹이 실제만큼 다를 확률");
+
+// ---------- c-2 ----------
+let s2 = slide("c-2. 30장 probe 하나의 그래디언트는 잡음이 지배한다", "RQ3 강건성",
+`[발표] (9:40) 커뮤니티 자체가 믿을 만한지 봤습니다. 사용자 질문은 "batch 1에서 고른 네트워크를 다른 probe에 그대로 써도 되나?"였습니다. 같은 step, 같은 뉴런인데도 30장 batch가 바뀌면 그래디언트 방향이 거의 무관했습니다. 그래서 여러 batch를 평균한 그래디언트로 네트워크를 다시 만들었고, 같은 창의 분할 일치도가 2–3배 올랐습니다. 이것이 v3입니다.
+
+[그림 R5 상세, 세 패널]
+(a) 무엇: 서로 다른 30장 probe에서 잰 그래디언트가 얼마나 같은 방향인지.
+- x축: step 구간(1–20, 21–100, 101–200, 201–400, 401–600, 601–800, 801–1000).
+- y축: batch 간 그래디언트 코사인 평균(seed 0, 같은 뉴런·같은 step).
+- 결과: 0.28(step 1–100) → 0.05(step 200 이후). 학습이 진행될수록 batch마다 방향이 거의 무관해짐.
+(b) 무엇: 같은 5-step 창에서 두 네트워크가 같은 커뮤니티 분할을 내는지.
+- x축: step 창(1–50, 51–100, 101–150, 151–200), y축: 같은 창 분할 ARI(1 = 동일, 0 = 우연).
+- 파랑 = 여러 batch 평균 네트워크(묶음 A: probe 1–25, 750장 vs 묶음 B: probe 26–50), 회색 점선 = 단일 batch(batch 1 vs 2). seed 5개 각각 선 하나.
+- 결과: 단일 batch 0.04–0.24 → 평균 0.17–0.45로 2–3배.
+(c) 무엇: 기준 네트워크 '한 장'을 고른 결과가 측정마다 같은지.
+- x축: v2 단일 batch 기준(L = 1000, batch 1–5 쌍) / v3 평균 기준(묶음 A vs B), y축: 고른 기준 분할끼리의 ARI.
+- 결과: 둘 다 대부분 0.25 이하. 평균해도 '한 장 고르기'는 여전히 불안정 → d-1에서 다룸.`);
+img(s2, "docs/figures/R5_batch_dependence_v3_agreement.png", 0.5, 1.12, 12.3, 2.55, "R5");
+cap(s2, "그림. (a) x: step 구간, y: batch 간 그래디언트 코사인. (b) x: step 창, y: 같은 창 분할 ARI, 파랑 = 평균 750장(A vs B), 회색 = 단일 batch. (c) x: v2 단일 / v3 평균 기준, y: 고른 기준 분할 간 ARI. 비교: 평균하면 같은 창 일치도 2–3배, 한 장 선정은 여전히 불안정.", 0.9, 3.7, 11.5, 0.45);
+four(s2, [
+  ["**커뮤니티 자체가 믿을 만한가?** (사용자: batch 1에서 고른 네트워크를 다른 probe에 그대로 써도 되나?)"],
+  ["같은 step·뉴런에서 **batch끼리 그래디언트 코사인**. 여러 batch를 **평균한 네트워크** 두 묶음(A: probe 1–25, B: 26–50)의 같은 창 분할 일치도(ARI)."],
+  ["batch가 바뀌어도 방향이 같아야 그 위의 엣지·커뮤니티가 **모델의 성질**이다. 다르면 **batch 잡음**을 잰 것."],
+  ["단일 batch 코사인 **0.28 → 0.05**. 평균하면 같은 창 ARI **0.04–0.24 → 0.17–0.45**. → **여러 batch 평균 + 이른 구간(≤ 200 step)**으로 네트워크 재구성(v3, 사용자 결정)."],
+], 0.6, 4.25, 12.2, [0.6, 0.75, 0.6, 0.75]);
+term(s2, "묶음 A/B: probe 1–25 / 26–50 그래디언트 평균 · ARI: 두 분할의 일치도");
+
+// ---------- d-1 ----------
+let s3 = slide("d-1. 평균하면 구조는 안정, 고른 '한 장'은 다르다", "RQ3 강건성",
+`[발표] (10:05) 평균 네트워크로 기존 절차를 그대로 돌려 기준 네트워크 한 장을 골랐습니다. 두 묶음 모두 구조는 뚜렷했지만, 고른 시점과 core가 달랐습니다. 학습률은 이 한 장의 커뮤니티로 나누기 때문에, 어떤 한 장을 써야 할지 정할 수 없습니다. 그래서 사용자는 두 묶음을 따로 튜닝하고, 둘 다에서 잘 되면 강건하다고 보기로 했습니다.
+
+[그림 상세: 묶음 A와 B가 고른 기준 네트워크]
+- 무엇: 같은 모델(seed 42), 같은 관측 길이(L = 200)에서 묶음 A(probe 1–25 평균)와 묶음 B(probe 26–50 평균)가 각각 고른 기준 네트워크.
+- 왼쪽 A: step 171–175, core {n4, n16}, 모듈러리티 Q 0.475. 오른쪽 B: step 56–60, core {n17, n29}, Q 0.468.
+- 배치: ForceAtlas2(엣지 점수를 가중치로, 강하게 이어진 뉴런끼리 가까이). 색 = 커뮤니티, 모양 = 층(원 = 은닉1 n1–10, 네모 = 은닉2 n11–30, 세모 = 출력 n31–40), 굵은 테두리 = core, 선 굵기 = 엣지 점수(0.5 초과만 연결).
+- 비교: 둘 다 Q가 0.47 수준으로 구조는 뚜렷. 그러나 고른 시점(171 vs 56 step), 분할, core가 모두 다름.
+- 숫자 근거: 같은 창 A–B 분할 ARI 0.17–0.45(단일 batch의 2–3배). 고른 기준 분할끼리 ARI는 대부분 −0.02–0.25. L = 100, 150, 200 × seed 5개 기준.`);
+img(s3, "docs/figures/N2_v3_setA_steps0171-0175_fa2.png", 6.0, 1.1, 3.4, 3.6, "v3 A");
+img(s3, "docs/figures/N3_v3_setB_steps0056-0060_fa2.png", 9.45, 1.1, 3.4, 3.6, "v3 B");
+cap(s3, "그림. seed 42, L = 200. 왼쪽 묶음 A(step 171–175, core {n4,n16}, Q 0.475), 오른쪽 묶음 B(step 56–60, core {n17,n29}, Q 0.468). 비교: 구조는 둘 다 뚜렷, 고른 시점·core는 다름.", 6.0, 4.75, 6.85, 0.6);
+four(s3, [
+  ["**평균 네트워크로 고른 기준 '한 장'도 묶음과 무관하게 같은가?**"],
+  ["묶음 A, B 각각에 **기존 절차**(core → 기준 한 장) 그대로 적용.", "L = 100/150/200, seed 5개. 고른 분할끼리 ARI 비교."],
+  ["학습률은 **기준 한 장의 커뮤니티**로 나눈다. 묶음마다 다른 한 장을 고르면 **어떤 분할을 쓸지 정할 수 없다**."],
+  ["같은 창은 ARI **0.17–0.45로 안정**. 고른 한 장은 대부분 **−0.02–0.25**(다른 시점).", "→ **두 묶음을 따로 튜닝**하고, 둘 다 잘 되면 강건하다고 본다(사용자 결정)."],
+], 0.5, 1.3, 5.3, [0.75, 1.15, 1.25, 1.55], 12.5);
+bridge(s3, ["어떤 분할이든, 학습률을 규칙 대신 직접 찾으면 네트워크가 쓸모 있을까?"], 6.05);
+
+// ---------- d-2 ----------
+let s4 = slide("d-2. 튜닝해도 network ≈ random, 층만 유효", "RQ2 재검증",
+`[발표] (10:35) 이번엔 규칙 대신 학습률을 직접 찾았습니다. 그룹마다 학습률 배수를 검증 세트로 채점하며 고치는 튜닝입니다. 튜닝은 어떤 규칙이 고를 수 있는 값보다 넓게 찾기 때문에 상한선 역할을 합니다. 그래도 네트워크 분할은 무작위 분할과 같았고, 효과가 있었던 건 층별 그룹뿐이었습니다. 같은 틀이 층 효과는 잡았으니, 이 음성 결과는 검정력 부족 때문이 아닙니다.
+
+[그림 R6 상세, 세 패널]
+- 공통 설정: v3 평균 네트워크(묶음 A, B), 분기 step L = 100/150/200, seed 5개. 그룹별 학습률 배수 ×¼, ×½, ×2, ×4 좌표 탐색 2회(검증 = probe 26–50), 최종 평가 = probe 51–100 + 시험 세트. 비교 그룹: network(기준 분할), layer(층 3그룹), single(단일 lr), random(같은 크기 무작위 분할 10개). Adam과 SGD. 총 60조합 810회.
+(a) 무엇: network 분할이 무작위 분할 10개 중 몇 등인지.
+- x축: network의 무작위 10개 대비 백분위(0.5 = 우연), y축: 조합 수. 보라 = Adam(평균 0.56), 파랑 = SGD(평균 0.48).
+- 결과: 0–1에 고르게 퍼짐. 무작위와 구별 안 됨.
+(b) 무엇: 그룹 튜닝이 단일 lr 튜닝보다 나은지.
+- x축: 옵티마이저 × 그룹(adam/sgd × network, layer, random), y축: 단일 lr 튜닝 대비 손실면적비(1보다 작으면 좋음).
+- 결과: SGD layer만 약 1.5% 좋음(0.985). network·random은 1 근처(검증 세트 과적합).
+(c) 무엇: 튜닝 전체를 튜닝 안 한 Adam 0.001과 비교.
+- x축: 조건, y축: Adam 0.001 대비 손실면적비.
+- 결과: 튜닝 Adam(최적 lr 약 0.004)이 가장 좋음. 튜닝 SGD보다 약 9% 좋음. 'Adam 0.001이 최적이 아니었다'는 뜻일 뿐, 네트워크나 SGD의 이득이 아님.`);
+img(s4, "docs/figures/R6_v3_tuning.png", 0.5, 1.12, 12.3, 2.55, "R6");
+cap(s4, "그림. (a) x: network의 무작위 10개 대비 백분위, y: 조합 수, 색 = Adam·SGD. (b) x: 옵티마이저 × 그룹, y: 단일 lr 튜닝 대비 손실면적비. (c) x: 조건, y: Adam 0.001 대비 손실면적비. 비교: network = random, SGD layer만 좋음.", 0.9, 3.7, 11.5, 0.45);
+four(s4, [
+  ["**규칙 대신 학습률을 직접 찾으면** 네트워크 분할이 무작위보다 나은가?"],
+  ["그룹별 학습률 배수(×¼–×4)를 **검증 세트로 채점 → 수정 → 재채점**(좌표 탐색 2회). network / 층 3그룹 / 단일 lr / 무작위 10개, **Adam과 SGD**, 60조합 810회."],
+  ["튜닝은 어떤 규칙이 고를 값보다 넓게 찾는 **상한선**. Adam은 이미 파라미터별로 적응해 그룹 차이를 덮을 수 있어 **SGD**도 본다(사용자 제안)."],
+  ["network 백분위 **Adam 0.56 · SGD 0.48(우연)**. 효과는 **층 3그룹(SGD 0.985)**뿐. 같은 틀이 층 효과는 잡으므로 **검정력 부족이 아니다**."],
+], 0.6, 4.2, 12.2, [0.55, 0.7, 0.7, 0.7]);
+term(s4, "손실면적비: 1보다 작으면 좋음 · 튜닝 Adam(0.004)이 튜닝 SGD보다 약 9% 좋음");
+
+// ---------- e ----------
+let s5 = slide("e. 층 안을 네트워크로 나눠도 무작위와 같다", "RQ2 재검증",
+`[발표] (11:00) 효과가 확인된 구조는 층뿐이었습니다. 마지막으로 네트워크가 층 위에 정보를 더하는지 봤습니다. 층마다 커뮤니티로 더 나눈 그룹과, 층 안에서 라벨만 섞은 무작위 그룹을 그룹 수와 크기까지 똑같이 맞춰 비교했습니다. 결과는 같았습니다. 학습률에 쓸모 있는 구조는 층, 즉 그래디언트 크기 수준뿐이었습니다.
+
+[그림 R8 상세, 두 패널]
+- 공통 설정: SGD, 묶음 A/B × L = 100/150/200 × seed 5개 = 30조합, 330회. 그룹 = 층 × 커뮤니티(층 안에서 커뮤니티로 세분). 대조군 = 층 안에서 커뮤니티 라벨만 섞은 무작위 세분 10개(층별 그룹 수·크기 동일). 학습률은 d-2와 같은 튜닝.
+(a) 무엇: 층×네트워크가 층×무작위 10개 중 몇 등인지.
+- x축: 층×무작위 대비 백분위(0.5 = 우연), y축: 조합 수. 주황 점선 = 평균 0.51.
+- 결과: 0–1에 퍼짐. 무작위와 구별 안 됨.
+(b) 무엇: 세 조건의 실제 성능.
+- x축: 층 3그룹 / 층×네트워크 / 층×무작위(10개 중앙값), y축: 단일 lr 튜닝 대비 손실면적비(1보다 작으면 좋음). 회색 선 = 같은 조합끼리 연결.
+- 결과: 0.985 / 0.986 / 0.983. 세 조건이 구별되지 않음. 층만으로 얻는 이득에 네트워크가 더하는 것이 없음.`);
+img(s5, "docs/figures/R8_layer_network_subdivision.png", 0.5, 1.12, 12.3, 2.55, "R8");
+cap(s5, "그림. (a) x: 층×네트워크의 층×무작위 대비 백분위, y: 조합 수, 주황 = 평균 0.51. (b) x: 조건, y: 단일 lr 대비 손실면적비, 회색 선 = 같은 조합. 비교: 세 조건이 구별되지 않음.", 0.9, 3.7, 11.5, 0.45);
+four(s5, [
+  ["효과가 확인된 구조는 층뿐. **네트워크가 층 위에 추가 정보를 주는가?**"],
+  ["**층 × 커뮤니티**로 세분한 그룹 vs **층 안에서 라벨만 섞은 무작위 세분 10개**. SGD 튜닝, 30조합 330회."],
+  ["층 효과를 이미 가진 상태에서, 무작위와 **그룹 수·크기를 똑같이** 맞춰야 차이를 **네트워크 덕**으로 볼 수 있다."],
+  ["백분위 **0.51(우연)**. 손실면적비 층 0.985 · 층×네트워크 0.986 · 층×무작위 0.983. → 학습률에 쓸모 있는 구조는 **층(크기 수준)뿐**."],
+], 0.6, 4.25, 12.2, [0.6, 0.6, 0.75, 0.75]);
+term(s5, "층 3그룹: 은닉1·은닉2·출력층마다 학습률 하나");
+
+(async () => {
+  const out = process.argv[2] || "/tmp/v3/cde_raw.pptx";
+  await pres.writeFile({ fileName: out });
+  await applyTheme(out, THEME);
+  console.log("wrote", out);
+})();
