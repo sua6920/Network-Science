@@ -33,6 +33,11 @@ for k, s in enumerate(new.slides):
     d = deck.slides[FIRST - 1 + k]
     replace_shapes(s, d)
     if NOTES and s.has_notes_slide:
-        d.notes_slide.notes_text_frame.text = s.notes_slide.notes_text_frame.text
+        tf = d.notes_slide.notes_text_frame
+        if tf is not None:
+            tf.text = s.notes_slide.notes_text_frame.text
+        else:  # duplicated slide whose notes page has no body placeholder: copy the new slide's body
+            body = s.notes_slide.notes_placeholder._element
+            d.notes_slide.shapes._spTree.append(copy.deepcopy(body))
 deck.save(out_path)
 print("replaced slides", FIRST, "to", FIRST + len(new.slides) - 1, "->", out_path)
